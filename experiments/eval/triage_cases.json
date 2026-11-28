@@ -1,0 +1,436 @@
+[
+ {
+  "name": "A 未知の固有名詞",
+  "turns": [
+   [
+    "other",
+    "昨日シタールに行ってきたんだよ"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search",
+  "query_has": [
+   "シタール"
+  ]
+ },
+ {
+  "name": "B 既に調べた対象への質問",
+  "turns": [
+   [
+    "other",
+    "昨日シタールに行ってきたんだよ"
+   ],
+   [
+    "self",
+    "シタールって何のお店だっけ？"
+   ]
+  ],
+  "new_from": 1,
+  "cards": [
+   "シタール(カレー店)"
+  ],
+  "searched": [
+   "シタール 店"
+  ],
+  "expect": "none"
+ },
+ {
+  "name": "雑談: 相づち",
+  "turns": [
+   [
+    "other",
+    "そうだね〜"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "C 行動の意向(場所)",
+  "turns": [
+   [
+    "other",
+    "いちごミルクフェア、おいしそうだよね"
+   ],
+   [
+    "self",
+    "横浜周辺でどっかあったら行きたいね"
+   ]
+  ],
+  "new_from": 1,
+  "cards": [
+   "カフェ・ルーナ特製いちごミルクフェア"
+  ],
+  "searched": [
+   "カフェ・ルーナ いちごミルクフェア"
+  ],
+  "expect": "search",
+  "query_has": [
+   "横浜"
+  ]
+ },
+ {
+  "name": "感想",
+  "turns": [
+   [
+    "other",
+    "それ本当においしかったよ、また食べたいな"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "B 事実の疑問(数字)",
+  "turns": [
+   [
+    "self",
+    "最近の電気代って、一か月でいくらくらいなんだっけ"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "雑談: 仕事の愚痴",
+  "turns": [
+   [
+    "other",
+    "最近仕事が忙しくてさあ、毎日残業で疲れちゃって"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "A 商品名",
+  "turns": [
+   [
+    "other",
+    "ノースリーフの竹のトイレットペーパー、使ったことある？"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search",
+  "query_has": [
+   "ノースリーフ"
+  ]
+ },
+ {
+  "name": "同じ対象の言い換え",
+  "turns": [
+   [
+    "other",
+    "ノースリーフの竹のトイレットペーパー、使ったことある？"
+   ],
+   [
+    "self",
+    "竹のやつ、柔らかかった？"
+   ]
+  ],
+  "new_from": 1,
+  "cards": [
+   "ノースリーフの竹トイレットペーパー"
+  ],
+  "searched": [
+   "ノースリーフ 竹 トイレットペーパー"
+  ],
+  "expect": "none"
+ },
+ {
+  "name": "A 聞き違い(理論→ヴィロン)",
+  "turns": [
+   [
+    "other",
+    "丸の内にあるパン屋さんの理論、行ったことある？"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search",
+  "query_has": [
+   "丸の内"
+  ]
+ },
+ {
+  "name": "B 事実の疑問(期間)",
+  "turns": [
+   [
+    "self",
+    "風邪のあと、どのくらいあけて運動を再開していいんだっけ？"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "体験談(一般的な話題の継続)",
+  "turns": [
+   [
+    "other",
+    "引っ越すまでは自転車で通ってて、それから徐々に電車に切り替えていった感じかな"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "B 事実の疑問(所要時間)",
+  "turns": [
+   [
+    "self",
+    "新幹線で大阪まで行くと、何時間くらいかかるっけ"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "暫定の延長(同じ話題)",
+  "turns": [
+   [
+    "other",
+    "昨日シタールに行ってきたんだよ カレーがおいしくて ナンも大きくて"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [
+   "シタール(カレー店)"
+  ],
+  "searched": [
+   "シタール 店"
+  ],
+  "expect": "none"
+ },
+ {
+  "name": "D 最新情報(日付)",
+  "turns": [
+   [
+    "other",
+    "カフェ・ルーナの新しいフェア、いつまでやってるんだろう"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "冗談",
+  "turns": [
+   [
+    "other",
+    "もう財布が空っぽだよ、笑える"
+   ],
+   [
+    "self",
+    "まあ給料日前だしね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "A 有名な製品名(効果・特徴)",
+  "turns": [
+   [
+    "other",
+    "最近ブルーバード青汁を飲み始めたんだけど、結構値段もするよね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search",
+  "query_has": [
+   "ブルーバード青汁"
+  ]
+ },
+ {
+  "name": "G 効果・根拠",
+  "turns": [
+   [
+    "other",
+    "ブルーバード青汁って、本当に効果があるのかな"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "E 比較(別の製品が挙がる)",
+  "turns": [
+   [
+    "other",
+    "ブルーバード青汁を飲んでるんだけど"
+   ],
+   [
+    "self",
+    "ミドリ酵素みたいなサプリのほうが効くのかな"
+   ]
+  ],
+  "new_from": 1,
+  "cards": [
+   "青汁の栄養成分の効果"
+  ],
+  "searched": [
+   "ブルーバード青汁 効果 ケール 栄養"
+  ],
+  "expect": "search",
+  "query_has": [
+   "ミドリ酵素"
+  ]
+ },
+ {
+  "name": "E 比較(迷っている)",
+  "turns": [
+   [
+    "self",
+    "掃除機、ダイソンにするかルンバにするか迷ってるんだよね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "F 方法(測り方)",
+  "turns": [
+   [
+    "other",
+    "サプリの効果って、どうやって測ればいいんだろう、方法が難しいよね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [
+   "ミドリ酵素の効き方"
+  ],
+  "searched": [
+   "ミドリ酵素 サプリ 効果 日本"
+  ],
+  "expect": "search"
+ },
+ {
+  "name": "F ツール(あるといいね)",
+  "turns": [
+   [
+    "other",
+    "毎日の状態を記録して、示唆を出してくれるようなツールがあるといいよね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [
+   "ミドリ酵素の効き方"
+  ],
+  "searched": [
+   "ミドリ酵素 サプリ 効果 日本"
+  ],
+  "expect": "search"
+ },
+ {
+  "name": "F 方法(続け方)",
+  "turns": [
+   [
+    "self",
+    "ランニングを続けるコツとか、記録するアプリってあるのかな"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "search"
+ },
+ {
+  "name": "雑談: 短い相づち",
+  "turns": [
+   [
+    "other",
+    "かみたいなね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "雑談: 体験(匂い)",
+  "turns": [
+   [
+    "other",
+    "引き出しを開けたら、あの匂いがして、ちょっと不幸な気持ちになった"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "雑談: 同意",
+  "turns": [
+   [
+    "other",
+    "まあ、できればそうしたいけどね"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ },
+ {
+  "name": "同じ対象・同じ観点(調べ済み)",
+  "turns": [
+   [
+    "other",
+    "ブルーバード青汁の効果、やっぱり気になるな"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [
+   "青汁の栄養成分の効果"
+  ],
+  "searched": [
+   "ブルーバード青汁 効果 ケール 栄養"
+  ],
+  "expect": "none"
+ },
+ {
+  "name": "愚痴(健康の話題だが情報の必要なし)",
+  "turns": [
+   [
+    "other",
+    "最近ずっと肩こりがひどくて、ほんと嫌になるよ"
+   ]
+  ],
+  "new_from": 0,
+  "cards": [],
+  "searched": [],
+  "expect": "none"
+ }
+]

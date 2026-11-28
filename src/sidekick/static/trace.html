@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidekick 処理の流れ</title>
+<style>
+  /* デバッグ用。発話が届いてから、検索を経てカードが出るまでの時間の流れを見る。 */
+  :root { color-scheme: light dark; --bg:#f4f6f7; --card:#fff; --fg:#14212a; --mut:#5d6e78; --line:#d3dce0; --acc:#0b6f8f; --err:#d33;
+          --s-wait:#d9e0e4; --s-conn:#b9c9d2; --s-think:#8fb6cc; --s-search:#0b6f8f; --s-read:#8dbfa7; --s-write:#4f9a78; --s-img:#d9c987; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1519; --card:#172228; --fg:#e8eff2; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --err:#ff6b6b;
+          --s-wait:#33434d; --s-conn:#4a606c; --s-think:#4f7a92; --s-search:#55c4e2; --s-read:#4f8f78; --s-write:#3f8a68; --s-img:#8f8450; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.6 system-ui, "Noto Sans JP", sans-serif; padding:16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  h1 { font-size:20px; margin:0 0 2px; } h2 { font-size:15px; margin:28px 0 8px; } p { margin:4px 0; color:var(--mut); }
+  a { color:var(--acc); } .bar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:10px 0; }
+  button, label { font:inherit; } button { padding:5px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; color:var(--mut); } .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px; }
+  svg { display:block; font-family:inherit; } svg text { fill:var(--fg); font-size:11px; } svg .m { fill:var(--mut); } svg .ax { stroke:var(--line); stroke-width:1; }
+  .seg.wait { fill:var(--s-wait); } .seg.triage_end { fill:var(--s-think); } .seg.first_byte { fill:var(--s-conn); } .seg.search_begin, .seg.search_query { fill:var(--s-think); }
+  .seg.search_result { fill:var(--s-search); } .seg.answer_start { fill:var(--s-read); } .seg.end { fill:var(--s-write); } .seg.img { fill:var(--s-img); }
+  .seg.heard { fill:var(--s-wait); }
+  .utl { stroke:var(--mut); stroke-width:1; stroke-dasharray:2 4; opacity:.5; }
+  .dropped { opacity:.4; } .errbar { stroke:var(--err); stroke-width:2; fill:none; }
+  table { border-collapse:collapse; width:100%; min-width:640px; background:var(--card); border:1px solid var(--line); font-size:13px; }
+  th, td { text-align:left; vertical-align:top; padding:6px 10px; border-bottom:1px solid var(--line); } th { color:var(--mut); font-weight:500; font-size:12px; white-space:nowrap; }
+  .tw { overflow-x:auto; } .num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ok { color:var(--acc); } .bad { color:var(--err); } .dim { color:var(--mut); }
+</style>
+</head>
+<body>
+<h1>処理の流れ <span class="dim" style="font-size:13px;font-weight:400">デバッグ用</span></h1>
+<p>発話が届いてから、検索を経て、カードが出るまでを、時刻つきで見ます。会話中に見る画面ではありません。<a href="/">会話ビュー</a> / <a href="/detail">詳しい画面</a></p>
+<div class="bar">
+  <button id="reload">更新</button>
+  <label><input type="checkbox" id="auto"> 2秒ごとに自動更新</label>
+  <label><input type="checkbox" id="all"> 前の会話も含める</label>
+  <span id="range" class="dim"></span>
+  <span style="margin-left:auto"><input id="label" placeholder="メモ(例: 絞り込みを強めた版)" size="22" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"> <button id="save">この結果を保存</button> <span id="saved" class="dim"></span></span>
+</div>
+<div class="legend" id="legend"></div>
+
+<h2>時間軸</h2>
+<div class="scroll"><div id="chart"></div></div>
+<p>○ = 発話がサーバーに届いた時刻(数字は発話番号)。薄い帯 = 聞き取りから確定までの長さ。点線 = 各発話の時刻。◆ = 結果を画面に反映した時刻。</p>
+
+<h2>段階ごとの平均(解析1回あたり)</h2>
+<div class="tw"><table id="stages"></table></div>
+
+<h2>発話ごと: 反映までの遅れ</h2>
+<div class="tw"><table id="utts"></table></div>
+
+<h2>解析ごと</h2>
+<div class="tw"><table id="runs"></table></div>
+<script type="module" src="/static/trace.js"></script>
+</body>
+</html>

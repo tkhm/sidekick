@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sidekick</title>
+<style>
+  /* 会話中に横目で見る画面。小さい画面(3〜5インチ)で、一瞬で意味が取れることを優先する。 */
+  :root { color-scheme: light dark; --bg:#f4f6f7; --card:#fff; --fg:#14212a; --mut:#5d6e78; --line:#d3dce0; --acc:#0b6f8f; --hi:#dff0f6; --ok:#2a8a4a; --mid:#c77d00; --low:#8a949b; --err:#d33; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1519; --card:#172228; --fg:#e8eff2; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --hi:#16384a; --ok:#59c27a; --mid:#e0a24a; --low:#7b8a93; --err:#ff6b6b; } }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); }
+  body { font:18px/1.45 system-ui, "Noto Sans JP", "Hiragino Sans", sans-serif; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--bg); border-bottom:1px solid var(--line); }
+  #dot { width:12px; height:12px; border-radius:50%; background:var(--low); flex:none; }
+  #dot.processing { background:var(--acc); animation:calm 2.4s ease-in-out infinite; }
+  #dot.updated { background:var(--ok); } #dot.error { background:var(--err); }
+  @keyframes pulse { 50% { opacity:.3; transform:scale(.8); } }
+  @keyframes calm { 50% { opacity:.45; } }
+  #topic.busy { opacity:.75; }
+  #topic { flex:1; min-width:0; font-size:14px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ic { font:inherit; font-size:18px; line-height:1; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--fg); text-decoration:none; cursor:pointer; flex:none; }
+  .ic.rec { background:var(--err); color:#fff; border-color:var(--err); font-size:14px; animation:pulse 1.6s ease-in-out infinite; }
+  main { max-width:560px; margin:0 auto; padding:12px; }
+
+
+  .card { display:flex; gap:12px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 10px; }
+  .tag { font-size:12px; font-weight:500; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:0 6px; margin-left:8px; vertical-align:middle; white-space:nowrap; }
+  .card.new { animation:flash 1.6s ease-out; }
+  @keyframes flash { 0% { background:var(--hi); } 100% { background:var(--card); } }
+  a.card { color:inherit; text-decoration:none; }
+  a.card:hover, a.card:focus-visible { border-color:var(--acc); }
+  .go { color:var(--acc); font-size:14px; font-weight:500; margin-left:8px; vertical-align:middle; }
+  .card .body { flex:1; min-width:0; }
+  .ct { font-size:22px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+  .cg { font-size:17px; margin-top:3px; overflow-wrap:anywhere; }
+  .card img { width:64px; height:64px; object-fit:cover; border-radius:8px; flex:none; background:var(--line); }
+  #more { width:100%; margin:0 0 10px; }
+  #empty { padding:40px 0; }
+
+  #msg { font-size:14px; color:var(--err); margin:4px 2px; }
+  #past { margin-top:6px; } #past > summary { color:var(--mut); font-size:15px; cursor:pointer; padding:6px 2px; }
+  #past details { border-top:1px solid var(--line); padding:6px 2px; } #past details summary { cursor:pointer; font-size:15px; overflow-wrap:anywhere; }
+  #past details summary span { color:var(--mut); }
+  .pbody { margin:8px 0 4px 8px; padding-left:12px; border-left:2px solid var(--line); }
+  .pu { font-size:13px; color:var(--mut); } .pc { margin-top:8px; } .pct { font-size:15px; font-weight:500; } .pcg { font-size:14px; color:var(--mut); }
+  #kbform { position:sticky; bottom:0; display:flex; gap:8px; padding:8px 12px; background:var(--bg); border-top:1px solid var(--line); }
+  #kbform[hidden] { display:none; } #kbform input, #kbform select { font:inherit; font-size:16px; padding:8px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); } #kbform input { flex:1; min-width:0; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <span id="dot" role="status" aria-label="状態"></span>
+  <span id="topic"></span>
+  <button class="ic" id="mic" aria-label="マイクで聞き取る">🎤</button>
+  <button class="ic" id="kb" aria-label="キーボードで入力">⌨</button>
+  <button class="ic" id="newconv" aria-label="新しい会話" title="今の会話を終えて、履歴を消す">↻</button>
+  <a class="ic" href="/detail" aria-label="詳しい画面">≡</a>
+</header>
+<main>
+  <div id="cards"></div>
+  <p id="msg"></p>
+  <details id="past" hidden><summary id="pastsum">前の結果</summary><div id="pastlist"></div></details>
+</main>
+<form id="kbform" hidden>
+  <select id="speaker" aria-label="話者"><option value="other">相手</option><option value="self">自分</option></select>
+  <input id="text" autocomplete="off" placeholder="発話を入力">
+  <button class="ic">送信</button>
+</form>
+<script type="module" src="/static/glance.js"></script>
+</body>
+</html>

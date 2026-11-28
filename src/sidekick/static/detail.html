@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sidekick</title>
+<title>Sidekick 詳細</title>
 <style>
   :root { color-scheme: light dark; --bg:#f6f6f4; --fg:#1d1d1b; --card:#fff; --mut:#6b6b66; --line:#e2e2dc; --acc:#2f6fed; }
   @media (prefers-color-scheme: dark) { :root { --bg:#161615; --fg:#ececea; --card:#222221; --mut:#9a9a94; --line:#33332f; --acc:#6c9bff; } }
@@ -16,6 +16,7 @@
   #status.processing { color:var(--acc); border-color:var(--acc); }
   #status.error { color:#d33; border-color:#d33; }
   #topic { font-size:20px; font-weight:700; margin:14px 0 4px; min-height:1.5em; }
+  #checking { font-size:13px; color:var(--acc); margin:0 0 6px; min-height:1.2em; }
   #note, #error { font-size:13px; color:var(--mut); margin:0 0 8px; }
   #error { color:#d33; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:10px 0; }
@@ -52,7 +53,9 @@
 <body>
 <main>
   <header><h1>Sidekick <span id="llm"></span></h1><span id="status">待機中</span></header>
+  <p style="margin:0;font-size:12px"><a href="/" style="color:var(--mut)">会話ビュー</a> · <a href="/trace" style="color:var(--mut)">処理の流れ(デバッグ)</a></p>
   <div id="topic"></div>
+  <p id="checking"></p>
   <p id="error"></p>
   <div id="current"></div>
   <div id="pending"></div>
@@ -69,7 +72,7 @@
     </select>
     <input id="text" autocomplete="off" placeholder="発話を入力 (例: 昨日スタールに行ってきたんだよ)">
     <button>送信</button>
-    <button type="button" class="ghost" id="reset">クリア</button>
+    <button type="button" class="ghost" id="reset" title="今の会話を終えて、履歴を消す">新しい会話</button>
   </form>
 </footer>
 <script type="module" src="/static/app.js"></script>

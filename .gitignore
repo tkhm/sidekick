@@ -12,5 +12,8 @@ wheels/
 # Secrets
 .env
 
+# 会話の内容を含む実験の記録(Git に入れない)
+experiments/traces/
+
 # 個人の実験ノート(手元のみ。experiments/README.md を参照)
 experiments/NOTEBOOK.md
