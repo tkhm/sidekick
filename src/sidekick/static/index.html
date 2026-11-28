@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidekick</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f6f4; --fg:#1d1d1b; --card:#fff; --mut:#6b6b66; --line:#e2e2dc; --acc:#2f6fed; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --fg:#ececea; --card:#222221; --mut:#9a9a94; --line:#33332f; --acc:#6c9bff; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, "Noto Sans JP", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 12px 14px 150px; }
+  header { display:flex; align-items:center; gap:10px; justify-content:space-between; }
+  h1 { font-size:15px; margin:0; color:var(--mut); font-weight:600; }
+  #status { font-size:13px; padding:2px 10px; border-radius:99px; border:1px solid var(--line); color:var(--mut); }
+  #status.processing { color:var(--acc); border-color:var(--acc); }
+  #status.error { color:#d33; border-color:#d33; }
+  #topic { font-size:20px; font-weight:700; margin:14px 0 4px; min-height:1.5em; }
+  #note, #error { font-size:13px; color:var(--mut); margin:0 0 8px; }
+  #error { color:#d33; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:10px 0; }
+  .card { display:flex; gap:12px; align-items:flex-start; }
+  .card .body { flex:1; min-width:0; }
+  .card img { width:88px; height:88px; object-fit:cover; border-radius:8px; flex:none; background:var(--line); }
+  .card h2 { font-size:17px; margin:0 0 4px; display:flex; gap:8px; align-items:baseline; }
+  .card p { margin:0; }
+  .card a { font-size:13px; color:var(--acc); word-break:break-all; }
+  .conf { font-size:11px; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+  .conf.low { color:#c77d00; border-color:#c77d00; }
+  #empty { color:var(--mut); text-align:center; margin:30px 0; }
+  .utts { margin:2px 0 8px; } .utt { font-size:13px; color:var(--mut); margin:1px 0; } .utt b { color:var(--fg); font-weight:600; }
+  .mnote { font-size:13px; color:var(--mut); margin:0 0 6px; }
+  #pending { margin-top:14px; } .ptitle { font-size:12px; color:var(--acc); margin-bottom:2px; }
+  #histTitle { font-size:13px; color:var(--mut); margin:26px 0 6px; font-weight:600; }
+  details.m { background:var(--card); border:1px solid var(--line); border-radius:10px; margin:8px 0; padding:8px 12px; }
+  details.m summary { cursor:pointer; font-size:14px; overflow-wrap:anywhere; } details.m summary span { color:var(--mut); }
+  details.m .moment { margin-top:8px; }
+  #log { margin-top:22px; border-top:1px solid var(--line); padding-top:8px; font-size:14px; color:var(--mut); }
+  #log div { margin:2px 0; } #log b { color:var(--fg); font-weight:600; }
+  footer { position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:10px 14px; }
+  form { max-width:720px; margin:0 auto; display:flex; gap:8px; }
+  select, input, button { font:inherit; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
+  input { flex:1; min-width:0; } button { background:var(--acc); color:#fff; border:0; }
+  button.ghost { background:transparent; color:var(--mut); border:1px solid var(--line); }
+  button.rec { background:#d33; color:#fff; border:0; animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.65; } }
+  @media (prefers-reduced-motion: reduce) { button.rec { animation:none; } }
+  #interim { max-width:720px; margin:0 auto 8px; font-size:14px; color:var(--mut); min-height:1.4em; }
+  #interim.err { color:#d33; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Sidekick <span id="llm"></span></h1><span id="status">待機中</span></header>
+  <div id="topic"></div>
+  <p id="error"></p>
+  <div id="current"></div>
+  <div id="pending"></div>
+  <h3 id="histTitle" hidden>これまでの検索</h3>
+  <div id="history"></div>
+</main>
+<footer>
+  <div id="interim" hidden></div>
+  <form id="form">
+    <button type="button" class="ghost" id="mic" title="マイクで会話を聞き取る">🎤 開始</button>
+    <select id="speaker" aria-label="話者">
+      <option value="other">相手</option>
+      <option value="self">自分</option>
+    </select>
+    <input id="text" autocomplete="off" placeholder="発話を入力 (例: 昨日スタールに行ってきたんだよ)">
+    <button>送信</button>
+    <button type="button" class="ghost" id="reset">クリア</button>
+  </form>
+</footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

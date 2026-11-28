@@ -1,0 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+
+# 個人の実験ノート(手元のみ。experiments/README.md を参照)
+experiments/NOTEBOOK.md

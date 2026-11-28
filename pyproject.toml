@@ -1,0 +1,20 @@
+[project]
+name = "sidekick"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "tkhm", email = "6651854+tkhm@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14.0",
+    "fastapi>=0.165.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+sidekick = "sidekick:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
