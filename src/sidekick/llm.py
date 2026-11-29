@@ -241,11 +241,12 @@ class MockLLM:
 
 class AnthropicLLM:
     def __init__(self, model: str, search_tool: str = "web_search_20250305",
-                 triage_thinking: str | None = None, research_thinking: str | None = None) -> None:
+                 triage_thinking: str | None = None, research_thinking: str | None = None,
+                 api_key: str | None = None) -> None:
         import anthropic
 
         self.anthropic = anthropic
-        self.client = anthropic.AsyncAnthropic()
+        self.client = anthropic.AsyncAnthropic(api_key=api_key)  # None なら、環境変数 ANTHROPIC_API_KEY を使う(Workers では、シークレットを渡す)
         self.model = model
         self.search_tool = search_tool
         self.triage_thinking = {"type": triage_thinking} if triage_thinking else None  # None=モデル任せ。"disabled" で思考を切る

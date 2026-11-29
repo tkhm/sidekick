@@ -1,0 +1,18 @@
+{
+  "name": "sidekick",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["python_workers"],
+  // 公開は、Cloudflare Access をかけたカスタムドメイン(ダッシュボードで設定)だけ。workers.dev とプレビューは無効
+  "workers_dev": false,
+  "preview_urls": false,
+  // 会話の中身を残さないため、ログ・トレースは無効にする(既定で有効なので、明示する)
+  "observability": { "enabled": false },
+  // 画面(静的ファイル)も、必ず Worker を通す(JWT の検証を、すべてのパスにかける)
+  "assets": { "directory": "../src/sidekick/static", "binding": "ASSETS", "html_handling": "none", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "USER_SESSION", "class_name": "UserSession" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserSession"] }],
+  "analytics_engine_datasets": [{ "binding": "METRICS", "dataset": "sidekick_metrics" }],
+  // 自分の Access の値を入れる(空のままだと、すべて 503 で拒否する)。実値は Git に入れず、Git 管理外の wrangler.local.jsonc に置く
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "MAX_RUNS_PER_MIN": "20", "MAX_SEARCHES_PER_HOUR": "150" }
+}

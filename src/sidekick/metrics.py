@@ -16,6 +16,35 @@ class Metrics(Protocol):
     def record(self, event: dict) -> None: ...
 
 
+# Analytics Engine の1件に入れる項目。順番は固定(後から変えない。末尾に足すだけ)。中身(文字列)は入れない。
+RUN_DOUBLES = ("total_ms", "to_applied_ms", "wait_ms", "in_tokens", "out_tokens", "searches", "calls", "n_queries", "n_duplicates", "n_cards")
+UTT_DOUBLES = ("chars", "heard_ms", "seq")
+
+
+def to_datapoint(event: dict) -> dict | None:
+    """sanitize_event を通した1件を、Analytics Engine の {blobs, doubles, indexes} にする。
+    blobs: [種類, 結果, エラーの種類, モデル, 話者] / indexes: [利用者の仮名ID](1つだけ)。"""
+    kind = event.get("type")
+    user = str(event.get("user", ""))[:96]
+
+    def ms(a, b):
+        return round((b - a) * 1000) if isinstance(a, (int, float)) and isinstance(b, (int, float)) else -1
+
+    if kind == "run":
+        u, tri, res = event.get("usage") or {}, event.get("triage") or {}, event.get("research") or {}
+        ts = event.get("t_start")
+        d = [ms(ts, event.get("t_end")), ms(ts, event.get("t_applied")), ms(event.get("t_wait"), ts),
+             u.get("in", 0), u.get("out", 0), u.get("searches", 0), u.get("calls", 0),
+             tri.get("n_queries", 0), tri.get("n_duplicates", 0), res.get("n_cards", 0)]
+        blobs = ["run", event.get("outcome", ""), event.get("error_code", ""), event.get("model", ""), ""]
+    elif kind == "utt":
+        d = [event.get("chars", 0), event.get("heard_ms") if event.get("heard_ms") is not None else -1, event.get("seq", 0)]
+        blobs = ["utt", "", "", "", event.get("speaker", "")]
+    else:
+        return None
+    return {"blobs": blobs, "doubles": [float(x) for x in d], "indexes": [user]}
+
+
 class NullMetrics:
     def record(self, event: dict) -> None:
         pass

@@ -1,0 +1,9 @@
+.dev.vars
+.wrangler/
+python_modules/
+src/vendor/
+node_modules/
+.venv-workers/
+src/sidekick/
+.venv/
+wrangler.local.jsonc

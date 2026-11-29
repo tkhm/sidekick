@@ -1,9 +1,9 @@
 import os
 
-import uvicorn
-
 
 def main() -> None:
+    import uvicorn  # ここで取り込む(Workers では uvicorn を使わず、このパッケージを取り込むだけなので)
+
     uvicorn.run(
         "sidekick.app:app",
         host=os.environ.get("SIDEKICK_HOST", "127.0.0.1"),

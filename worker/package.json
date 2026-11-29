@@ -1,0 +1,8 @@
+{
+  "name": "sidekick-worker",
+  "private": true,
+  "description": "Sidekick の Cloudflare Worker",
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}
