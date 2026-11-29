@@ -6,7 +6,9 @@ import time
 from js import TextEncoder, TransformStream
 from workers import DurableObject, Response, WorkerEntrypoint
 
-ENC = TextEncoder.new()
+import anthropic  # トップレベルで取り込む(デプロイ時のスナップショットに入り、起動の CPU が減る)
+
+# JS のオブジェクトは、トップレベルに持てない(本番のスナップショット化で失敗する)。使う場所で作る
 
 
 def patch_anthropic_sse():
@@ -30,6 +32,9 @@ class Default(WorkerEntrypoint):
     async def fetch(self, request):
         from urllib.parse import urlparse
         path = urlparse(request.url).path
+        # 一時的に公開するので、合言葉(シークレット)が合わないリクエストは拒否する(Anthropic キーの悪用を防ぐ)
+        if request.headers.get("x-spike") != self.env.SPIKE_TOKEN:
+            return Response("forbidden", status=403)
         if path == "/ping":
             return Response("ok")
         stub = self.env.SESSION.getByName("u1")
@@ -42,7 +47,7 @@ class Session(DurableObject):
         self.writers = []
 
     def emit(self, obj):
-        data = ENC.encode(f"data: {json.dumps(obj, ensure_ascii=False)}\n\n")
+        data = TextEncoder.new().encode(f"data: {json.dumps(obj, ensure_ascii=False)}\n\n")
         for w in list(self.writers):
             try:
                 asyncio.ensure_future(w.write(data))
@@ -63,12 +68,10 @@ class Session(DurableObject):
             return Response("accepted", status=202)
         if path == "/import":
             t = time.time()
-            import anthropic
             return Response(f"anthropic {anthropic.__version__} imported in {time.time()-t:.2f}s")
         return Response("not found", status=404)
 
     async def analyze(self):
-        import anthropic
         patch_anthropic_sse()
         t0 = time.time()
         self.emit({"ev": "start", "t": 0})

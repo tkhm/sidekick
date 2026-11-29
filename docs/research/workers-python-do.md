@@ -73,3 +73,12 @@
 - Durable Object の `/events` が `TransformStream` の writer を保持し、別リクエスト(`/utterance`)から起動したタスクが、そこへ書き込める。イベントは少しずつ届く(1ミリ秒〜数百ミリ秒の間隔)。
 - web_search(`web_search_20250305`、`tool_choice` で強制)つきのストリーミングも、`input_json`・`citation` を含め、少しずつ届く。
 - **未確認のまま**: 無料プランの CPU 10ms(ローカルの dev では強制されない。実際に deploy して測る必要)、30分の SSE、DO の GB-s、subrequest の計上。
+
+## 本番(Cloudflare)での測定結果(2026-11-29, spikes/workers-spike を deploy)
+測定は `wrangler tail --format json` の cpuTime / outcome。**このアカウントは、無料プランの CPU 10ms が適用されていない(下の `import` は CPU 5,167ms でも outcome=ok)。有料の上限で動いていたとみられ、無料プランでの可否は、この測定では分からない**。
+- **トップレベルで `import anthropic` する**(デプロイ時のスナップショットに入る)。リクエスト内で取り込むと、DO の初回で CPU 5,167ms。トップレベルにすると 4ms。JS のオブジェクト(`TextEncoder` など)をトップレベルに持つと、deploy が `Can't serialize top-level variable` で失敗する(使う場所で作る)。
+- 空の応答(`/ping`): CPU 10〜25ms(Worker 側。起動直後は大きい)。
+- **解析 1 回(DO の `/utterance`、web_search 1 回つきのストリーミング)**: CPU **111〜201ms**、壁時計 3.7〜4.5 秒。→ **無料プランの 10ms には収まらない可能性が高い**(DO に Worker と同じ上限が適用されるなら)。有料なら、CPU の課金は 100 万 ms あたり約 0.02 ドルで、実質ゼロ。
+- DO の SSE と、別リクエストから起動したタスクの書き込み、web_search つきのストリーミングは、本番でも動いた。合言葉のないリクエストは 403。例外 0。
+- 未測定: 30 分の SSE(利用は 5〜10 分なので、優先度は低い)、DO の GB-s、subrequest の計上。
+- 結論: **無料で収める前提は捨て、有料プラン($5/月)を前提にするのが現実的**。すでに有料なら、追加費用はない(ダッシュボードで要確認)。
