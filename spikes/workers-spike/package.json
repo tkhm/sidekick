@@ -1,0 +1,8 @@
+{
+  "name": "workers-spike",
+  "private": true,
+  "description": "Python Worker スパイク(使い捨て)",
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

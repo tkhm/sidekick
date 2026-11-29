@@ -1,0 +1,5 @@
+.dev.vars
+.wrangler/
+python_modules/
+src/vendor/
+node_modules/

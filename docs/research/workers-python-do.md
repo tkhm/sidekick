@@ -66,3 +66,10 @@
 | B. TypeScript に移植(Workers + DO) | 無料の可能性が高い | 中(約450行を書き直し) | JS は CPU 効率が高い。JS SDK の Workers 対応は未確認 |
 | C. Cloudflare Containers(FastAPI のまま) | 月5ドルに含まれる分+従量 | 最小 | 無料プランは対象外。起動に数秒 |
 | D. 他社のスケールゼロ(Cloud Run など) | ほぼ無料〜 | 最小 | 応答後のバックグラウンド CPU の扱いに注意(未調査) |
+
+## 実機(Pi 上の workerd)での検証結果(2026-11-29, spikes/workers-spike)
+- **Pi(arm64)で `pywrangler dev` と workerd が動く**。Cloudflare へのログインは不要。初回起動は依存の取得で数十秒、`import anthropic` の初回は約11秒(ローカル。本番での CPU 計上は未測定)。
+- **anthropic 2.14.0(`AsyncAnthropic`)が動く**。ただし、**Workers 上の httpx2 は、応答の塊を `memoryview` で返し、anthropic の SSE 解析(`chunk.splitlines`)が `AttributeError` で落ちる**。`SSEDecoder.aiter_bytes` に、`bytes()` へ変換する薄い包みを挟むと解決(src/entry.py の `patch_anthropic_sse`)。SDK を更新したら、再確認する。
+- Durable Object の `/events` が `TransformStream` の writer を保持し、別リクエスト(`/utterance`)から起動したタスクが、そこへ書き込める。イベントは少しずつ届く(1ミリ秒〜数百ミリ秒の間隔)。
+- web_search(`web_search_20250305`、`tool_choice` で強制)つきのストリーミングも、`input_json`・`citation` を含め、少しずつ届く。
+- **未確認のまま**: 無料プランの CPU 10ms(ローカルの dev では強制されない。実際に deploy して測る必要)、30分の SSE、DO の GB-s、subrequest の計上。
