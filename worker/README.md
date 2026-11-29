@@ -18,7 +18,7 @@ uvx --from workers-py pywrangler dev --port 8788
 
 ## 本番に出す(一度だけの設定は、ダッシュボードで)
 1. **Anthropic**: ホスト用の別キーを、月の上限つきで作る。
-2. **配備**: `uv run python worker/sync_core.py && cd worker && uvx --from workers-py pywrangler deploy`。Worker `sidekick` を新しく作るので、その権限を持つトークンが要る(deploy 後は、トークンを消す)。
+2. **配備**: `uv run python worker/sync_core.py && cd worker && WRANGLER_SEND_METRICS=false uvx --from workers-py pywrangler deploy`。`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を、環境に置いて実行する(Pi では `~/.config/sidekick/cloudflare.env`、600。deploy 後は `shred -u` で消す)。
 3. **シークレット**: `npx wrangler secret put ANTHROPIC_API_KEY` と `npx wrangler secret put METRICS_SALT`(長い乱数。仮名IDの塩)。
 4. **カスタムドメイン**: Worker → Settings → Domains & Routes で、`sidekick.example.com`(例)を追加する。
 5. **Access**: Zero Trust → Access → Applications → Self-hosted。ドメインは 4. と同じ、ポリシーは、許可するメールだけ。ログイン方法は GitHub / Google(ワンタイムPINは使わない)、セッションは 1 か月。作った後の **Team domain**(`xxx` の部分)と **Application Audience (AUD) tag** を、`wrangler.jsonc` の `vars`(`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`)に入れて、再 deploy する。
@@ -32,4 +32,5 @@ uvx --from workers-py pywrangler dev --port 8788
 ## 現在の配備(2026-11-29)
 - Worker 名 `sidekick`、公開は既定の `https://<Worker名>.<自分のサブドメイン>.workers.dev`(Access をかけてある)。ログインなしの要求は、すべて Access のログイン画面へ転送される。
 - Access の Team domain と AUD tag は、`wrangler.jsonc` の `vars` に自分の値を入れる。実値は Git に入れず、Git 管理外の `wrangler.local.jsonc`(`wrangler.jsonc` のコピー)に置き、`wrangler deploy -c wrangler.local.jsonc` で配備する。シークレットは `ANTHROPIC_API_KEY` と `METRICS_SALT`。
+- 2026-11-29 に、重複判定の修正を含む版を配備し、iPhone で確認。
 - 未実施: カスタムドメインへの移行(その後は `workers_dev` を false に)、実機(iPhone)での確認、Analytics Engine の集計の確認。

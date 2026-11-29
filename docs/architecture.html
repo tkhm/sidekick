@@ -73,11 +73,11 @@
 
 <main>
   <h1>Sidekick アーキテクチャー</h1>
-  <p class="lead">会話を聞いて、必要そうな情報を先回りして画面に出す個人用エージェント。2026-11-28 時点の実装に対応します。入力は音声が主で、テキスト(キーボード)入力は、デバッグ・検証用の補助です。</p>
+  <p class="lead">会話を聞いて、必要そうな情報を先回りして画面に出す個人用エージェント。2026-11-29 時点の実装に対応します(ホスト型は、ADR-013〜016 と 7 章)。入力は音声が主で、テキスト(キーボード)入力は、デバッグ・検証用の補助です。</p>
 
   <ul class="toc">
     <li><a href="#overview">0 オーバービュー</a></li><li><a href="#usecases">1 ユースケース</a></li><li><a href="#asr">2 品質特性とASR</a></li>
-    <li><a href="#aspects">3 機能面と運用面</a></li><li><a href="#models">4 モデル</a></li><li><a href="#adr">5 ADR</a></li><li><a href="#open">6 未決事項</a></li>
+    <li><a href="#aspects">3 機能面と運用面</a></li><li><a href="#models">4 モデル</a></li><li><a href="#adr">5 ADR</a></li><li><a href="#open">6 未決事項</a></li><li><a href="#status">7 現状と次の行動</a></li>
   </ul>
 
   <h2 id="overview">0. アーキテクチャーオーバービュー<small>何を、誰のために、どういう形で</small></h2>
@@ -408,6 +408,28 @@
       <dt>決定</dt><dd><b>判定</b>(検索なし・約1秒)と<b>調査</b>(検索あり)に分ける。判定は、次のどれかがあるときに、検索語と「知りたいこと」を返す: (A)名指しされた製品・店・人など(有名でも、特徴・評判・価格・違いが会話の助けになるなら)、(B)事実の疑問、(C)行動の意向で具体情報が要る、(D)日付・数字・最新情報、(E)比較・選択、(F)方法・ツール・指標、(G)効果・根拠。感想・相づち・愚痴・体験や状況の描写だけのとき(「知りたい」「迷っている」「あったらいい」という必要が言葉に出ていないとき)は調べない。検索語の重複は、コードで弾く: 余分な語を無視して2-gramの類似度で見るほか、45秒以内の検索語とは意味のある語を2つ共有するだけで重複とする。ただし、調べ済みの語に無い意味のある語が2つ以上増えたら、新しい観点として通す。カード(画面)の更新は6秒以上あける。判定は、明示的な基準による分類なので、思考を切る(評価で、切っても精度は同じ)。調査は、指示された検索を実行するだけなので、思考を切り、検索は強制する(思考を切ると、頼むだけでは検索しない回があった)。何も得られなかった検索語は「調べ済み」にしない(次の同じ話題の検索を、重複として塞がないため)。カードは、新しい情報だけを先頭に足し、既存カードの文面は書き換えない(最大3枚)</dd>
       <dt>却下した案</dt><dd>プロンプトで「再検索しない」「既存カードで足りれば更新しない」と頼む(守られない)。解析を秒数だけで起こす。</dd>
       <dt>結果</dt><dd>同じ2.4分の入力で、検索 38回 → 5回、費用 1分0.18ドル → 0.03ドル、画面の更新 30回 → 5回。判定の評価セットの正解率は98〜100%。2段階にしたぶん、判定が上乗せされるが、判定・調査とも思考を切って、カードが出た解析の開始→反映は 7.5秒 → 4.5秒になった。注意: 基準は、検索しすぎと、しなさすぎ(検索2回で、比較・方法・ツールの話を見逃した)の間で調整した。両方の入力の再生で、検索 8〜10回・1分0.04〜0.05ドルに収まった。基準の調整の経緯は ADR-012 に書いてある。実際の利用者による、カードの価値の評価は、まだ。</dd></dl></article>
+
+    <article class="adr"><header><span class="id">ADR-013</span><h3>ホストは、Cloudflare Workers(Python)+ Durable Object。常時サーバーは持たない</h3><span class="tag">ASR-3</span><span class="tag">ASR-4</span></header>
+      <dl><dt>背景</dt><dd>手元の Raspberry Pi だけでなく、iPhone/Mac のブラウザから、少人数(10名以下)の知人と使いたい。常時稼働のサーバーは避けたい。言語は Python のみにしたい(2言語の保守負担)。ドメインは Cloudflare にある。</dd>
+      <dt>決定</dt><dd>Worker が、認証して、利用者ごとの Durable Object(DO)に渡す。DO が核の <code>Session</code> をメモリに持ち、SSE で配信する。画面(静的ファイル)も Worker を通す。接続がなくなると DO は退避し、会話は消える(仕様)。本番は、有料プラン($5/月)+ Spend limits で、上限を設ける。</dd>
+      <dt>却下した案</dt><dd>TypeScript への移植(2言語になる)。Containers・Cloud Run(起動が遅い、または費用と未調査の点)。手元の Pi + Tailscale(iPhone にアプリが要り、外出先で使えない)。無料プランに収める(解析1回の CPU が 111〜201ms で、10ms に収まらない見込み。ただし、このアカウントでは 10ms が強制されておらず、理由は不明)。</dd>
+      <dt>結果</dt><dd>実機で動いた: SSE、別リクエストから DO への書き込み、web_search つきのストリーミング。解析1回は、壁時計 3.7〜4.5秒。<code>import anthropic</code> は、トップレベルに置く(置かないと初回 CPU 5秒)。未確認: 30分の SSE、DO の GB-s、subrequest の計上(docs/research/workers-python-do.md)。</dd></dl></article>
+
+    <article class="adr"><header><span class="id">ADR-014</span><h3>ホストでは、会話の中身を残さない(厳格モード)。残すのは、中身のない指標だけ</h3><span class="tag">制約</span><span class="tag">ASR-3</span></header>
+      <dl><dt>背景</dt><dd>利用者は知人で、会話は私的。サーバーの管理者(自分)も、中身を見られない形にしたい。一方、改善のため、遅れ・回数・費用は知りたい。</dd>
+      <dt>決定</dt><dd>核に2つのモードを持つ。<code>full</code>(ローカル。本人の会話だけ。トレースを保存)と <code>strict</code>(ホスト。保存・自動保存なし)。strict の指標・トレースは、<b>許可リスト</b>(<code>sanitize_event</code>)を通った項目だけ(種類・件数・時間・文字数・結果種別)。指標は Analytics Engine に、仮名ID(Access のメールを塩つきでハッシュ)つきで送る(約90日)。observability(Workers Logs)は無効。DO のストレージは使わない。会話はメモリで、期限で破棄する。</dd>
+      <dt>却下した案</dt><dd>拒否リスト方式(項目が増えると漏れる)。本文ログを、一定期間だけ残す。</dd>
+      <dt>結果</dt><dd>漏れの検査(<code>tests/test_leak.py</code>)が、秘密の文字列で、トレース・指標・ログに出ないことを確認(ローカルとWorker の dev で0件)。代償: 画面を消すと、不具合の原因調査が難しくなる。画面側にだけ、記録を持たせる案がある。</dd></dl></article>
+
+    <article class="adr"><header><span class="id">ADR-015</span><h3>核(Session・重複判定)と入口を分け、入口はローカルと Worker の2つにする</h3><span class="tag">ASR-4</span></header>
+      <dl><dt>背景</dt><dd>同じ解析を、FastAPI(Pi)と Worker(Pyodide)で動かしたい。両方に同じ振る舞いが要り、分岐を増やしたくない。</dd>
+      <dt>決定</dt><dd><code>session.py</code>・<code>dedupe.py</code> などの核は、実行環境に依存しない(配信・画像取得・指標・終了時の処理を、関数として差し込む)。<code>app.py</code>(FastAPI)と <code>worker/src/entry.py</code> は、薄い入口。wrangler は、同じフォルダの .py しかまとめないので、<code>worker/sync_core.py</code> が核をコピーする(生成物は Git の管理外)。</dd>
+      <dt>結果</dt><dd>モックの HTTP 出力が、分離の前後で一致(<code>experiments/regress_http.py</code>)。Worker 側の固有の対処(anthropic の SSE の memoryview、DO の初回書き込みを <code>ensure_future</code> にする)は、entry.py に閉じ込めた。</dd></dl></article>
+
+    <article class="adr"><header><span class="id">ADR-016</span><h3>認証は Cloudflare Access。JWT は自前で検証し、費用には、二重の上限をかける</h3><span class="tag">制約</span><span class="tag">ASR-3</span></header>
+      <dl><dt>背景</dt><dd>公開 URL に、知らない人が来ると、API キーの費用が出る。Static Assets を使うと、<code>ctx.access</code> が Worker に渡らない。</dd>
+      <dt>決定</dt><dd>Access(GitHub/Google、1か月セッション、許可メールのみ)を、前に置く。Worker は、JWT(RS256)を、WebCrypto で検証する(kid・alg・exp・nbf・aud・iss)。費用: 解析の回数(20/分)と検索の回数(150/時)の上限を、利用者ごとに持つ。変数 <code>KILL_SWITCH</code> で全停止。Cloudflare 側は Spend limits(停止)と Budget alerts(通知のみ)。Anthropic のキーは、ホスト用に別で、低い上限つき。</dd>
+      <dt>結果</dt><dd>ログインなしの要求は、Access のログイン画面へ転送される。iPhone で、認証して使えた。公開は、当面 workers.dev の URL。カスタムドメインに移したら、<code>workers_dev</code> を false にする。</dd></dl></article>
   </div>
 
 <h2 id="open">6. 未決事項</h2>
@@ -415,7 +437,35 @@
     <li><b>実際の利用者試験での、カードの価値と体感</b>(ASR-1, 2): 再生は機械的な比較で、役に立つかは人が判断する。試験後は、結果を ADR の「結果」に反映する。</li>
     <li><b>閾値の調整</b>(ADR-011): 24字・4秒・20字増。厳しすぎると聞き取りが遅れ、緩いと費用が増える。</li>
     <li><b>判定の基準のバランス</b>: 検索しすぎ・しなさすぎの両方を、評価セット(28件)と、2つの実入力の再生で守っている。実使用での体感を見て調整する。評価セットは、実際の会話から、一般化して増やす。</li>
-    <li><b>iPhone で使う HTTPS の窓口</b>(<code>tailscale serve</code> を想定)と、個人用 Web に出すときの認証方式。</li>
-    <li><b>先の先: スマートグラスなどの小さな表示</b>: 見出しと本文だけを出す別の表示側として足す。</li>
+        <li><b>先の先: スマートグラスなどの小さな表示</b>: 見出しと本文だけを出す別の表示側として足す。</li>
+  </ul>
+
+  <h2 id="status">7. 現状と次の行動<small>2026-11-29 時点</small></h2>
+  <h3 style="margin-top:14px">現状</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>項目</th><th>状態</th><th>根拠・備考</th></tr></thead>
+    <tbody>
+      <tr><td>ローカル版(Pi)</td><td><span class="tag done">動作</span></td><td>実使用で確認。1分約0.04ドル、カードが出るまで開始から約4.5秒。</td></tr>
+      <tr><td>ホスト版(Cloudflare)</td><td><span class="tag done">動作</span></td><td>Worker <code>sidekick</code>(workers.dev)、Access 認証つき。iPhone で、認証・音声・検索・応答速度を確認。</td></tr>
+      <tr><td>プライバシー(厳格モード)</td><td><span class="tag done">検査済み</span></td><td>許可リスト方式。漏れの検査は合格。本番の observability は無効。</td></tr>
+      <tr><td>費用の保護</td><td><span class="tag done">設定済み</span></td><td>アプリ側の上限、KILL_SWITCH、Cloudflare の Spend limits、Anthropic の別キー。</td></tr>
+      <tr><td>検索の取りこぼし</td><td><span class="tag tbd">調整の域</span></td><td>iPhone で、長く切れ目のない発話の手がかりが、重複で省略された。それ以外は、必要な検索をした。</td></tr>
+      <tr><td>無料プランの CPU 10ms</td><td><span class="tag tbd">不明</span></td><td>解析1回 111〜201ms でも、制限が働かない理由が不明。有料前提で、上限をかけて運用する。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:14px">次の行動(優先順)</h3>
+  <ol class="plain">
+    <li><b>観測性を足す(小さく・安全)</b>: 重複で省略した理由(規則名)と新しい文字数を、中身なしで記録する。<code>/trace</code> の記録を、画面側(<code>sessionStorage</code>)に残す。目的は、次に同じことが起きたとき、原因を特定できること。重複規則そのものは、原因が分かる前は変えない(検索しすぎ ⇄ しなさすぎ の行き来を避ける)。</li>
+    <li><b>iPhone の未確認の挙動</b>: 自然終了後の自動再開、画面ロックと復帰、DO の退避後の再接続、会話が早く消えた件の原因(「新しい会話」・退避・再接続のどれか。<b>未特定</b>)。Mac の Chrome/Safari の音声も。</li>
+    <li><b>運用の整え</b>: カスタムドメインへの移行(その後 <code>workers_dev</code> を無効に)。Analytics Engine の集計の確認(指標の項目の順番は <code>metrics.py</code>)。知人を、Access の許可メールに追加する前に、使い方と「会話を残さない」ことを伝える。使い終えた Cloudflare トークンの削除、<code>tmp.txt</code> の整理。</li>
+    <li><b>文書</b>: 本章と ADR-013〜016 を反映済み。以後、実機の測定(30分の SSE、GB-s、subrequest)が済んだら、<code>docs/research/workers-python-do.md</code> と ADR-013 を更新する。</li>
+    <li><b>品質の調整(1 の記録が揃ってから)</b>: 長い1塊の発話の扱い(分割や、手がかりの語の拾い方)と、認識のゆれ(ひらがな混じり・誤変換)への対応。評価セットに、一般化した事例を足し、保存した実入力(検索しすぎ・しなさすぎ・検索の不実行が起きたもの)の再生で、両方向の失敗を同時に確認する。Safari の認識の限界かどうかは、判断を保留。</li>
+  </ol>
+  <h3 style="margin-top:14px">いまはやらないこと</h3>
+  <ul class="plain">
+    <li>原因が分からないまま、重複規則や判定の基準を変える(検索しすぎ ⇄ しなさすぎ の再発)。</li>
+    <li>サーバー側の音声認識への切り替え(iPhone の Web Speech は、連続約6分で動いた。ios-mac-speech.md)。</li>
+    <li>TypeScript への移植、React などの導入。</li>
   </ul>
 </main>
