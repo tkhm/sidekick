@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音声認識の検証</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font:15px/1.5 system-ui, sans-serif; margin:0; padding:12px; max-width:760px; margin-inline:auto; }
+  h1 { font-size:18px; margin:4px 0 8px; } p.note { color:#777; font-size:13px; margin:4px 0 10px; }
+  .box { border:1px solid #8884; border-radius:10px; padding:8px 10px; margin:8px 0; font-size:13px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:8px 0; }
+  button { font:inherit; padding:8px 14px; border-radius:10px; border:1px solid #8886; background:#8881; cursor:pointer; }
+  button.go { background:#0b6f8f; color:#fff; border:0; } button.rec { background:#d33; color:#fff; border:0; }
+  select, label { font-size:13px; }
+  #stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:4px 10px; }
+  #stats div b { font-variant-numeric:tabular-nums; }
+  .bad { color:#d33; font-weight:600; }
+  pre { font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; max-height:48vh; overflow:auto; border:1px solid #8884; border-radius:10px; padding:8px; }
+</style>
+</head>
+<body>
+<h1>音声認識の検証</h1>
+<p class="note">ブラウザの音声認識(Web Speech API)が、数分間の連続利用で、どう振る舞うかを見るためのページです。音声はブラウザ提供元(Chrome は Google、Safari は Apple)に送られます。このページ自身は、音声も文字も保存しません。ログには、認識された文字が出ます。共有するときは、内容を確認してください。</p>
+
+<div class="box" id="env"></div>
+
+<div class="row">
+  <button id="start" class="go">開始</button>
+  <button id="stop">停止</button>
+  <button id="copy">結果をコピー</button>
+  <button id="clear">ログを消す</button>
+</div>
+<div class="row">
+  <label><input type="checkbox" id="auto" checked> 終わったら自動で再開</label>
+  <label><input type="checkbox" id="cont" checked> continuous</label>
+  <label><input type="checkbox" id="wake"> 画面を消さない</label>
+  <label>認識オブジェクト
+    <select id="reuse"><option value="new">再開のたびに作り直す(いまのアプリ)</option><option value="reuse">1つを使い回す</option></select>
+  </label>
+</div>
+
+<div class="box" id="stats"></div>
+<pre id="log"></pre>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const t0 = performance.now();
+const sec = () => ((performance.now() - t0) / 1000);
+const fmt = (s) => s.toFixed(1) + "s";
+const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+const lines = [];
+const log = (kind, msg = "") => {
+  const line = `${fmt(sec())} [${kind}] ${msg}`;
+  lines.push(line);
+  $("log").textContent = line + "\n" + $("log").textContent.slice(0, 30000);
+};
+
+// ---- 環境 ----
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const env = {
+  ua: navigator.userAgent,
+  secure: window.isSecureContext,
+  api: R ? (window.SpeechRecognition ? "SpeechRecognition" : "webkitSpeechRecognition") : "なし",
+  standalone,
+  wakeLock: "wakeLock" in navigator,
+  lang: navigator.language,
+};
+$("env").innerHTML = "";
+for (const [k, v] of Object.entries(env)) {
+  const d = document.createElement("div");
+  d.textContent = `${k}: ${v}`;
+  if ((k === "secure" && !v) || (k === "api" && v === "なし")) d.className = "bad";
+  $("env").append(d);
+}
+if (!R) log("ERR", "この環境には、音声認識のAPIがありません");
+
+// ---- 状態と集計 ----
+let rec = null, want = false, sessionNo = 0, sess = null, watchdog = null, wakeLock = null;
+const st = { starts: 0, ends: 0, errors: {}, resultEvents: 0, finals: 0, overlaps: 0, noResultSessions: 0, silentSessions: 0, maxLen: 0, lastResultAt: null, startedAt: null, sessionSecs: [] };
+
+function newSession() {
+  sessionNo++; st.starts++;
+  sess = { no: sessionNo, startedAt: sec(), gotSpeech: false, gotResult: false, finalIdx: new Set() };
+  clearTimeout(watchdog);
+  // 見張り: 始まってから9秒たっても、声も結果も来なければ、聞こえていない
+  watchdog = setTimeout(() => {
+    if (sess && !sess.gotSpeech && !sess.gotResult) {
+      st.silentSessions++;
+      log("WARN", `セッション#${sess.no}: 9秒たっても speechstart も result も来ない(話していれば、聞こえていない)`);
+    }
+  }, 9000);
+}
+
+function create() {
+  const r = new R();
+  r.lang = "ja-JP";
+  r.continuous = $("cont").checked;
+  r.interimResults = true;
+  for (const ev of ["start", "audiostart", "soundstart", "speechstart", "speechend", "soundend", "audioend", "nomatch"]) {
+    r.addEventListener(ev, () => {
+      if (ev === "start") newSession();
+      if (ev === "speechstart" && sess) sess.gotSpeech = true;
+      log(ev, sess ? `#${sess.no}` : "");
+    });
+  }
+  r.onresult = (e) => {
+    st.resultEvents++; st.lastResultAt = sec();
+    if (sess) sess.gotResult = true;
+    const parts = [];
+    let prev = "";
+    for (let i = 0; i < e.results.length; i++) {
+      const res = e.results[i];
+      const text = res[0].transcript;
+      st.maxLen = Math.max(st.maxLen, text.length);
+      if (res.isFinal && sess && !sess.finalIdx.has(i)) { sess.finalIdx.add(i); st.finals++; }
+      if (i > 0 && prev && text.startsWith(prev.slice(0, Math.min(8, prev.length))) && text.length > prev.length) st.overlaps++; // 前の結果を繰り返して続きを足している疑い
+      parts.push(`[${i}${i < e.resultIndex ? "旧" : ""} ${res.isFinal ? "確定" : "途中"} ${text.length}字 「${text.slice(-14)}」]`);
+      prev = text;
+    }
+    log("result", `resultIndex=${e.resultIndex} 件数=${e.results.length} ${parts.join(" ")}`);
+  };
+  r.onerror = (e) => {
+    st.errors[e.error] = (st.errors[e.error] || 0) + 1;
+    log("ERROR", `${e.error} ${e.message || ""}`);
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") { want = false; setUi(false); log("INFO", "許可がないため、自動再開を止めました(iPhoneでは Siri と音声入力の設定も確認)"); }
+  };
+  r.onend = () => {
+    st.ends++;
+    if (sess) {
+      const secs = sec() - sess.startedAt; st.sessionSecs.push(secs);
+      if (!sess.gotResult) st.noResultSessions++;
+      log("end", `#${sess.no} 継続${fmt(secs)} 結果${sess.gotResult ? "あり" : "なし"}`);
+    }
+    clearTimeout(watchdog);
+    if (want && $("auto").checked) setTimeout(() => { if (want) begin(); }, 300);
+    else if (want) setUi(false);
+  };
+  return r;
+}
+
+function begin() {
+  try {
+    if (!rec || $("reuse").value === "new") rec = create();
+    rec.continuous = $("cont").checked;
+    rec.start();
+    log("INFO", `start() を呼んだ(#${sessionNo + 1}、${$("reuse").value === "new" ? "作り直し" : "使い回し"})`);
+  } catch (x) { log("THROW", String(x)); }
+}
+function setUi(on) { $("start").textContent = on ? "● 聞き取り中" : "開始"; $("start").className = on ? "rec" : "go"; }
+
+$("start").addEventListener("click", () => {
+  if (!R) return;
+  want = true; st.startedAt = st.startedAt ?? sec(); setUi(true); begin();
+});
+$("stop").addEventListener("click", () => { want = false; setUi(false); try { rec && rec.stop(); } catch {} log("INFO", "stop() を呼んだ"); });
+$("clear").addEventListener("click", () => { lines.length = 0; $("log").textContent = ""; });
+
+// ---- 画面を消さない ----
+async function wake(on) {
+  try {
+    if (on && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); log("INFO", "Wake Lock を取得"); wakeLock.addEventListener("release", () => { wakeLock = null; log("INFO", "Wake Lock が解放された"); }); }
+    if (!on && wakeLock) await wakeLock.release();
+  } catch (x) { log("WARN", "Wake Lock: " + x); }
+}
+$("wake").addEventListener("change", () => wake($("wake").checked));
+document.addEventListener("visibilitychange", () => {
+  log("vis", document.visibilityState);
+  if (document.visibilityState === "visible" && $("wake").checked && !wakeLock) wake(true);
+});
+
+// ---- 集計の表示 ----
+function renderStats() {
+  const running = st.startedAt == null ? 0 : sec() - st.startedAt;
+  const avg = st.sessionSecs.length ? st.sessionSecs.reduce((a, b) => a + b, 0) / st.sessionSecs.length : 0;
+  const since = st.lastResultAt == null ? "—" : fmt(sec() - st.lastResultAt);
+  const items = [
+    ["経過", fmt(running)], ["セッション数", st.starts], ["終了(end)", st.ends], ["1回の平均継続", fmt(avg)],
+    ["結果イベント", st.resultEvents], ["確定(isFinal)", st.finals], ["最後の結果から", since],
+    ["結果なしで終わった", st.noResultSessions], ["9秒無反応", st.silentSessions], ["重複の疑い", st.overlaps],
+    ["最長の文字数", st.maxLen], ["エラー", Object.entries(st.errors).map(([k, v]) => `${k}×${v}`).join(" ") || "なし"],
+  ];
+  $("stats").innerHTML = "";
+  for (const [k, v] of items) { const d = document.createElement("div"); d.innerHTML = `${k}: <b></b>`; d.querySelector("b").textContent = v; $("stats").append(d); }
+}
+setInterval(renderStats, 500); renderStats();
+
+// ---- 結果のコピー ----
+$("copy").addEventListener("click", async () => {
+  const out = JSON.stringify({ env, stats: { ...st, sessionSecs: st.sessionSecs.map((x) => +x.toFixed(1)) }, log: lines.slice(-300) }, null, 1);
+  try { await navigator.clipboard.writeText(out); $("copy").textContent = "コピーしました"; } catch { $("log").textContent = out; $("copy").textContent = "下に出しました(手動でコピー)"; }
+  setTimeout(() => ($("copy").textContent = "結果をコピー"), 2500);
+});
+</script>
+</body>
+</html>

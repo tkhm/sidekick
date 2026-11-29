@@ -1,0 +1,8 @@
+{
+  "name": "sidekick-speech-test",
+  "private": true,
+  "description": "音声認識の検証ページ(静的ファイルの配信だけ)。使い捨て。",
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

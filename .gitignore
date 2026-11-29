@@ -15,5 +15,10 @@ wheels/
 # 会話の内容を含む実験の記録(Git に入れない)
 experiments/traces/
 
+# Node / wrangler の生成物
+node_modules/
+.wrangler/
+.dev.vars
+
 # 個人の実験ノート(手元のみ。experiments/README.md を参照)
 experiments/NOTEBOOK.md
