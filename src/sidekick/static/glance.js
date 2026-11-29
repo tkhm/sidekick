@@ -41,7 +41,7 @@ function render(s) {
   const busy = s.status === "processing" && s.checking?.length;
   $("topic").textContent = busy ? `⌕ ${short(s.checking.join(" · "), 22)}` : cur?.topic || s.topic || "";
   $("topic").classList.toggle("busy", !!busy);
-  $("msg").textContent = voiceError || s.error;
+  $("msg").textContent = voiceError || (linkLost ? "接続が切れました" : s.error);
 
   // 最新の場面のカード
   const cards = cur?.cards ?? [];
@@ -70,7 +70,13 @@ function render(s) {
         el("div", { className: "pcg", textContent: c.summary })))))));
 }
 
-subscribe(render);
+let linkLost = false;
+const conn = subscribe(render, (ok) => {
+  linkLost = !ok;
+  $("reconnect").hidden = ok;
+  if (last) render(last);
+});
+$("reconnect").addEventListener("click", () => conn.reconnect());
 
 // ---- 入力 ----
 let wakeLock = null;

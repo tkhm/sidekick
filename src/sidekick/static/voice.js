@@ -16,6 +16,10 @@ export function setupVoice({ button, onText, onInterim, onError, onState, labels
   let want = false;
   let heardStart = null; // 最初の途中結果が出た時刻(確定までの長さの計測用)
   let session = 0; // 認識を始め直すたびに増やす(発話の ID に使う)
+  let lastSound = 0; // 音(話し声)を検出した最後の時刻
+  let lastResult = 0; // 認識結果を受け取った最後の時刻
+  let quickEnds = 0; // すぐ終わってしまう回数の連続(再開の間隔を延ばす)
+  let startedAt = 0;
   const sent = new Map(); // 発話ごとに、最後に暫定で送った文字と時刻
 
   const setState = (on) => {
@@ -27,12 +31,17 @@ export function setupVoice({ button, onText, onInterim, onError, onState, labels
   };
 
   function start() {
+    try { rec?.abort(); } catch { /* 既に終わっている */ }
     rec = new SR();
+    startedAt = performance.now();
     session += 1;
     rec.lang = "ja-JP";
     rec.continuous = true;
     rec.interimResults = true;
+    rec.onsoundstart = () => { lastSound = performance.now(); };
     rec.onresult = (e) => {
+      lastResult = performance.now();
+      quickEnds = 0;
       let pending = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
@@ -70,15 +79,29 @@ export function setupVoice({ button, onText, onInterim, onError, onState, labels
       onError?.(msg);
     };
     // 一定時間の無音などでブラウザ側が止めるので、聞き続ける間は再開する
-    rec.onend = () => { if (want) setTimeout(() => want && start(), 300); };
+    // すぐ終わる(1秒未満)状態が続くときは、間隔を延ばす(最大5秒)。
+    const mine = rec;
+    rec.onend = () => {
+      if (!want || mine !== rec) return;
+      quickEnds = performance.now() - startedAt < 1000 ? quickEnds + 1 : 0;
+      setTimeout(() => want && mine === rec && start(), Math.min(300 * 2 ** quickEnds, 5000));
+    };
     rec.start();
   }
+
+  // 見張り: 音は聞こえたのに、9秒たっても結果が出ない(iPhone で、認識が黙ることがある)ときは、作り直して始め直す。
+  // 無音のときは何もしない(認識が結果を出さないのは、普通)。
+  setInterval(() => {
+    if (want && lastSound > lastResult && performance.now() - lastSound > 9000) { lastResult = lastSound = performance.now(); start(); }
+  }, 3000);
 
   if (!SR) {
     button.disabled = true;
     button.title = "このブラウザは音声認識に対応していません (Chrome か Safari を使ってください)";
     return;
   }
+  // 画面の復帰(ロック解除など)で、聞く状態のはずなのに止まっていれば、始め直す
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && want) start(); });
   button.addEventListener("click", () => {
     if (want) { setState(false); rec?.stop(); return; }
     onError?.("");
