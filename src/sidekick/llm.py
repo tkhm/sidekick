@@ -22,7 +22,18 @@ CONTEXT_TURNS = 12  # LLM に渡す直近の発話の数(多いと遅く高い)
 
 
 class LLMError(Exception):
-    pass
+    """LLM 層のエラー。
+
+    - `code`   : 種類(auth / rate_limit / network / api / refusal / max_tokens / parse / internal)。記録・指標に使える。
+    - `str(e)` : 利用者に見せてよい、会話の内容を含まない短い説明。
+    - `detail` : 原因の詳細。**会話の内容(モデルの出力など)を含みうる**。ローカルの full モードの調査にだけ使い、
+                 厳格モードでは、記録も、ログ出力もしない。
+    """
+
+    def __init__(self, code: str, message: str, detail: str = "") -> None:
+        super().__init__(message)
+        self.code = code
+        self.detail = detail
 
 
 @dataclass
@@ -99,11 +110,11 @@ def render_research(turns: list[dict], card_titles: list[str], queries: list[str
 def _json_object(text: str) -> dict:
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end < start:
-        raise LLMError(f"JSONが見つかりません: {text[:200]!r}")
+        raise LLMError("parse", "出力のJSONが見つかりません", detail=text[:200])
     try:
         return json.loads(text[start : end + 1])
     except json.JSONDecodeError as e:
-        raise LLMError(f"JSONの解析に失敗: {e}") from e
+        raise LLMError("parse", "出力のJSONを解析できません", detail=str(e)) from e
 
 
 def parse_triage(text: str) -> Triage:
@@ -244,14 +255,14 @@ class AnthropicLLM:
     def _wrap(self, e: Exception) -> LLMError:
         a = self.anthropic
         if isinstance(e, a.AuthenticationError):
-            return LLMError("APIキーが無効です (ANTHROPIC_API_KEY を確認)")
+            return LLMError("auth", "APIキーが無効です (ANTHROPIC_API_KEY を確認)")
         if isinstance(e, a.RateLimitError):
-            return LLMError("レート制限です。少し待って再試行されます")
+            return LLMError("rate_limit", "レート制限です。少し待って再試行されます")
         if isinstance(e, a.APIConnectionError):
-            return LLMError("ネットワークエラー")
+            return LLMError("network", "ネットワークエラー")
         if isinstance(e, a.APIStatusError):
-            return LLMError(f"APIエラー {e.status_code}: {e.message}")
-        return LLMError(f"{type(e).__name__}: {e}")
+            return LLMError("api", f"APIエラー {e.status_code}", detail=str(e.message))  # 本文は、会話の内容を含みうるので、detail に置く
+        return LLMError("internal", f"LLM層の内部エラー({type(e).__name__})", detail=str(e))
 
     async def triage(self, turns, card_titles, since, searched, mark=None) -> Triage:
         mark = mark or (lambda *_a, **_k: None)
@@ -270,7 +281,7 @@ class AnthropicLLM:
         try:
             t = parse_triage(text)
         except LLMError as e:  # 判定の失敗は、利用者に見せず、「今回は調べない」とする(次の解析でやり直せる)
-            print(f"[sidekick] 判定の出力を読めず、調べないことにした: {e}", flush=True)
+            print(f"[sidekick] 判定の出力を読めず、調べないことにした (code={e.code})", flush=True)  # 内容(detail)は、出力しない
             t = Triage(note="")
         t.usage = {"in": resp.usage.input_tokens, "out": resp.usage.output_tokens, "searches": 0, "calls": 1}
         t.model = self.model
@@ -327,14 +338,14 @@ class AnthropicLLM:
         mark("end")
         print(f"[sidekick] research {self.model} {time.monotonic() - started:.1f}s usage={usage}", flush=True)
         if resp.stop_reason == "refusal":
-            raise LLMError("モデルが応答を拒否しました")
+            raise LLMError("refusal", "モデルが応答を拒否しました")
         if resp.stop_reason == "max_tokens":
-            raise LLMError("出力が長すぎて途中で切れました")
+            raise LLMError("max_tokens", "出力が長すぎて途中で切れました")
         analysis = parse_research("".join(b.text for b in resp.content if b.type == "text"))
         analysis.usage, analysis.model = usage, self.model
         # 安全装置: 検索を1回もせずに作ったカードは、出典のない記憶の産物なので出さない
         if usage["searches"] == 0 and analysis.cards:
-            print("[sidekick] 検索なしのカードを破棄", [c.title for c in analysis.cards], flush=True)
+            print(f"[sidekick] 検索なしのカードを破棄 ({len(analysis.cards)}件)", flush=True)  # 見出しなどの内容は、出力しない
             analysis.cards = []
         return analysis
 

@@ -1,0 +1,264 @@
+{
+ "steps": [
+  {
+   "after": "昨日スタールに行ってきた",
+   "state": {
+    "cards": [
+     {
+      "confidence": "medium",
+      "summary": "【モック】スパイスカレーの人気店という候補。",
+      "title": "スタール(カレー店)",
+      "url": "https://example.com/a"
+     },
+     {
+      "confidence": "low",
+      "summary": "【モック】同名のバーという候補。",
+      "title": "スタール(バー)",
+      "url": "https://example.com/b"
+     }
+    ],
+    "checking": [],
+    "error": "",
+    "moments": [
+     {
+      "cards": [
+       "スタール(カレー店)",
+       "スタール(バー)"
+      ],
+      "note": "",
+      "topic": "スタール",
+      "utterances": [
+       "昨日スタールに行ってきたんだよ"
+      ]
+     }
+    ],
+    "status": "updated",
+    "topic": "スタール",
+    "turns": [
+     {
+      "provisional": false,
+      "speaker": "other",
+      "text": "昨日スタールに行ってきたんだよ"
+     }
+    ]
+   }
+  },
+  {
+   "after": "そうだね",
+   "state": {
+    "cards": [
+     {
+      "confidence": "medium",
+      "summary": "【モック】スパイスカレーの人気店という候補。",
+      "title": "スタール(カレー店)",
+      "url": "https://example.com/a"
+     },
+     {
+      "confidence": "low",
+      "summary": "【モック】同名のバーという候補。",
+      "title": "スタール(バー)",
+      "url": "https://example.com/b"
+     }
+    ],
+    "checking": [],
+    "error": "",
+    "moments": [
+     {
+      "cards": [
+       "スタール(カレー店)",
+       "スタール(バー)"
+      ],
+      "note": "",
+      "topic": "スタール",
+      "utterances": [
+       "昨日スタールに行ってきたんだよ"
+      ]
+     }
+    ],
+    "status": "updated",
+    "topic": "スタール",
+    "turns": [
+     {
+      "provisional": false,
+      "speaker": "other",
+      "text": "昨日スタールに行ってきたんだよ"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "そうだね"
+     }
+    ]
+   }
+  },
+  {
+   "after": "スタールって何のお店だっ",
+   "state": {
+    "cards": [
+     {
+      "confidence": "medium",
+      "summary": "【モック】スパイスカレーの人気店という候補。",
+      "title": "スタール(カレー店)",
+      "url": "https://example.com/a"
+     },
+     {
+      "confidence": "low",
+      "summary": "【モック】同名のバーという候補。",
+      "title": "スタール(バー)",
+      "url": "https://example.com/b"
+     }
+    ],
+    "checking": [],
+    "error": "",
+    "moments": [
+     {
+      "cards": [
+       "スタール(カレー店)",
+       "スタール(バー)"
+      ],
+      "note": "",
+      "topic": "スタール",
+      "utterances": [
+       "昨日スタールに行ってきたんだよ"
+      ]
+     }
+    ],
+    "status": "idle",
+    "topic": "スタール",
+    "turns": [
+     {
+      "provisional": false,
+      "speaker": "other",
+      "text": "昨日スタールに行ってきたんだよ"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "そうだね"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "スタールって何のお店だっけ？"
+     }
+    ]
+   }
+  },
+  {
+   "after": "隣のお店にも行ってきたん(暫定)",
+   "state": {
+    "cards": [
+     {
+      "confidence": "medium",
+      "summary": "【モック】スパイスカレーの人気店という候補。",
+      "title": "スタール(カレー店)",
+      "url": "https://example.com/a"
+     },
+     {
+      "confidence": "low",
+      "summary": "【モック】同名のバーという候補。",
+      "title": "スタール(バー)",
+      "url": "https://example.com/b"
+     }
+    ],
+    "checking": [],
+    "error": "",
+    "moments": [
+     {
+      "cards": [
+       "スタール(カレー店)",
+       "スタール(バー)"
+      ],
+      "note": "",
+      "topic": "スタール",
+      "utterances": [
+       "昨日スタールに行ってきたんだよ"
+      ]
+     }
+    ],
+    "status": "idle",
+    "topic": "スタール",
+    "turns": [
+     {
+      "provisional": false,
+      "speaker": "other",
+      "text": "昨日スタールに行ってきたんだよ"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "そうだね"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "スタールって何のお店だっけ？"
+     },
+     {
+      "provisional": true,
+      "speaker": "other",
+      "text": "隣のお店にも行ってきたんだけどね本当においしかった"
+     }
+    ]
+   }
+  },
+  {
+   "after": "隣のお店にも行ってきたん",
+   "state": {
+    "cards": [
+     {
+      "confidence": "medium",
+      "summary": "【モック】スパイスカレーの人気店という候補。",
+      "title": "スタール(カレー店)",
+      "url": "https://example.com/a"
+     },
+     {
+      "confidence": "low",
+      "summary": "【モック】同名のバーという候補。",
+      "title": "スタール(バー)",
+      "url": "https://example.com/b"
+     }
+    ],
+    "checking": [],
+    "error": "",
+    "moments": [
+     {
+      "cards": [
+       "スタール(カレー店)",
+       "スタール(バー)"
+      ],
+      "note": "",
+      "topic": "スタール",
+      "utterances": [
+       "昨日スタールに行ってきたんだよ"
+      ]
+     }
+    ],
+    "status": "idle",
+    "topic": "スタール",
+    "turns": [
+     {
+      "provisional": false,
+      "speaker": "other",
+      "text": "昨日スタールに行ってきたんだよ"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "そうだね"
+     },
+     {
+      "provisional": false,
+      "speaker": "self",
+      "text": "スタールって何のお店だっけ？"
+     },
+     {
+      "provisional": false,
+      "speaker": "other",
+      "text": "隣のお店にも行ってきたんだけどね本当においしかった"
+     }
+    ]
+   }
+  }
+ ]
+}
