@@ -1,6 +1,6 @@
 """FastAPI の入口(薄いアダプタ)。HTTP/SSE と、ローカルのディスク保存だけを担当する。
 
-解析・状態・重複判定は、session.py / dedupe.py(実行環境に依存しない核)にある。
+解析・状態・重複判定は、session.py / dedupe.py(実行環境に依存しない共通ロジック)にある。
 ローカル(full モード)は、利用者1人("local")。SIDEKICK_PRIVACY=strict で、会話の中身を記録・保存しない動作になる。
 """
 
@@ -32,7 +32,7 @@ LOCAL_USER = "local"
 
 
 class Utterance(BaseModel):
-    text: str = Field(min_length=1, max_length=2000)  # 長すぎる文字は、核が後ろ側だけを使う
+    text: str = Field(min_length=1, max_length=2000)  # 長すぎる文字は、共通ロジックが後ろ側だけを使う
     speaker: Literal["self", "other", "unknown"] = "unknown"
     heard_ms: int | None = Field(default=None, ge=0, le=600_000)
     uid: str | None = Field(default=None, max_length=40)
