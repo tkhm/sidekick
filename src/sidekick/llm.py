@@ -50,6 +50,7 @@ class Triage:
     queries: list[str] = field(default_factory=list)
     wants: dict[str, str] = field(default_factory=dict)  # 検索語 → その検索で知りたいこと
     note: str = ""  # 聞き違いを補正したときの注記
+    error: str = ""  # 判定の出力を読めなかったときの、エラーの種類(利用者には見せないが、記録する)
     usage: dict = field(default_factory=dict)
     model: str = ""
 
@@ -283,7 +284,7 @@ class AnthropicLLM:
             t = parse_triage(text)
         except LLMError as e:  # 判定の失敗は、利用者に見せず、「今回は調べない」とする(次の解析でやり直せる)
             print(f"[sidekick] 判定の出力を読めず、調べないことにした (code={e.code})", flush=True)  # 内容(detail)は、出力しない
-            t = Triage(note="")
+            t = Triage(error=e.code)
         t.usage = {"in": resp.usage.input_tokens, "out": resp.usage.output_tokens, "searches": 0, "calls": 1}
         t.model = self.model
         return t

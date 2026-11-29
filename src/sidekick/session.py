@@ -296,9 +296,10 @@ class Session:
             tri = await self.llm.triage(turns, titles, since, known, mark)
             add_usage(tri.usage)
             now = time.time()
+            fresh = " ".join(t["text"] for t in turns if t["seq"] > since)  # 今回、新しく聞こえた発話
             queries, dropped = dedupe_queries(  # 判定中に他の解析が登録した分も弾く
                 tri.queries, [x["q"] for x in self.searched],
-                [x["q"] for x in self.searched if now - x["t"] <= RECENT_SEC],
+                [x["q"] for x in self.searched if now - x["t"] <= RECENT_SEC], fresh,
             )
             run["triage"] = {"n_queries": len(tri.queries), "n_duplicates": len(dropped), "has_note": bool(tri.note)}
             if full:
@@ -357,8 +358,10 @@ class Session:
                     self._add_moment(upto)
                     updated = True
                     run["t_applied"], run["cards"] = time.time(), len(res.cards)
+            if tri.error:  # 判定の出力を読めなかった。「調べないと判断した」とは区別して記録する(利用者には見せない)
+                run["error_code"] = tri.error
             run["outcome"] = (
-                "applied" if updated else "limited" if limited else "no_search" if not tri.queries
+                "applied" if updated else "triage_failed" if tri.error else "limited" if limited else "no_search" if not tri.queries
                 else "duplicate" if not queries else "no_new_cards"
             )
             self.error, self.status = "", "updated" if updated else "idle"

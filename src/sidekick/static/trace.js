@@ -23,7 +23,7 @@ const STAGES = {
   end: ["カードを書く", "カード案(JSON)を書き終えるまで"],
   img: ["画像取得", "カード表示のあと、サムネイルを取得する(表示は待たない)"],
 };
-const OUTCOME = { no_search: ["調べず(判定)", "dim"], duplicate: ["重複で省略", "dim"], no_new_cards: ["新しい情報なし", "dim"], applied: ["反映", "ok"], no_update: ["更新なし", "dim"], dropped: ["破棄(古い結果)", "dim"], error: ["エラー", "bad"], cancelled: ["中止", "dim"] };
+const OUTCOME = { no_search: ["調べず(判定)", "dim"], triage_failed: ["判定の失敗", "bad"], duplicate: ["重複で省略", "dim"], no_new_cards: ["新しい情報なし", "dim"], applied: ["反映", "ok"], no_update: ["更新なし", "dim"], dropped: ["破棄(古い結果)", "dim"], error: ["エラー", "bad"], cancelled: ["中止", "dim"] };
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 
 $("legend").replaceChildren(...["wait", "triage_end", "first_byte", "search_begin", "search_result", "answer_start", "end", "img"].map((k) => {

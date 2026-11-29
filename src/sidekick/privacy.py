@@ -17,7 +17,7 @@ STRICT = "strict"
 
 SPEAKERS = {"self", "other", "unknown"}
 STATUSES = {"running", "ok", "error", "cancelled"}
-OUTCOMES = {"applied", "no_search", "duplicate", "no_new_cards", "limited", "error", "cancelled"}
+OUTCOMES = {"applied", "triage_failed", "no_search", "duplicate", "no_new_cards", "limited", "error", "cancelled"}
 ERROR_CODES = {"auth", "rate_limit", "network", "api", "refusal", "max_tokens", "parse", "internal"}
 MARK_NAMES = {"triage_end", "first_byte", "search_begin", "search_query", "search_result", "answer_start", "end"}
 USAGE_KEYS = ("in", "out", "searches", "calls")

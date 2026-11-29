@@ -50,13 +50,36 @@ def similar(a: str, b: str, th: float = SIMILAR_TH, share2: bool = False) -> boo
     return len(A & B) / len(A | B) >= th
 
 
-def dedupe_queries(queries: list[str], searched: list[str], recent: list[str] = ()) -> tuple[list[str], list[str]]:
+_NAME = re.compile(r"[\u30a1-\u30fa\u30fc]{2,}|[A-Za-z]{2,}")
+
+
+def _fold(s: str) -> str:
+    """カタカナをひらがなにそろえ、小文字にする(音声認識の表記ゆれ「ミなも」と「ミナモ」を同じ語として照合する)。"""
+    return "".join(chr(ord(c) - 0x60) if "\u30a1" <= c <= "\u30f6" else c for c in s.lower())
+
+
+def has_heard_new(q: str, seen: list[str], fresh: str) -> bool:
+    """検索語に、「いま聞こえたばかりの発話に出てきて、まだ検索していない語」が含まれるか。
+    漠然とした検索のあとに、手がかり(店名など)が語られたときの、補足の検索を落とさないため。"""
+    if not fresh:
+        return False
+    known = {_fold(t) for k in seen for t in _tokens(k)}
+    text = _fold(fresh)
+    # 「効果」「肩こり」のような一般的な語は含めない(同じ話題の連発を抑えるため)。固有名詞らしい語(カタカナ・英字)だけ
+    return any(_NAME.search(t) and _fold(t) not in known and _fold(t) in text for t in _tokens(q))
+
+
+def dedupe_queries(queries: list[str], searched: list[str], recent: list[str] = (), fresh: str = "") -> tuple[list[str], list[str]]:
     """検索済み(調べ中を含む)と似た語、および今回の中で重複した語を弾く。(通す語, 弾いた語) を返す。
-    recent(最近の検索語)とは、より厳しく判定する。新しい観点(比較・方法・場所など)は、時間があけば通る。"""
+    recent(最近の検索語)とは、より厳しく判定する。新しい観点(比較・方法・場所など)は、時間があけば通る。
+    ただし fresh(今回新しく聞こえた発話)に出てきた、未検索の語を含む検索語は、重複とみなさない(新しい手がかり)。"""
     keep: list[str] = []
     dropped: list[str] = []
     for q in queries:
-        if any(similar(q, k) for k in [*searched, *keep]) or any(similar(q, k, share2=True) for k in recent):
+        heard_new = has_heard_new(q, [*searched, *keep], fresh)
+        if any(similar(q, k) for k in keep) or (
+            not heard_new and (any(similar(q, k) for k in searched) or any(similar(q, k, share2=True) for k in recent))
+        ):
             dropped.append(q)
         else:
             keep.append(q)
