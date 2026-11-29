@@ -28,3 +28,8 @@ uvx --from workers-py pywrangler dev --port 8788
 ## 検査
 - `uv run python tests/test_leak.py` / `tests/test_access.py`(核。費用なし)。
 - Worker 版の漏れの検査: dev を起動し、秘密の文字列を含む発話を、SSE を開いたまま送り、`/api/trace` と、dev のログ全体に出ないことを確かめる(2026-11-29 に実施、0件)。
+
+## 現在の配備(2026-11-29)
+- Worker 名 `sidekick`、公開は既定の `https://<Worker名>.<自分のサブドメイン>.workers.dev`(Access をかけてある)。ログインなしの要求は、すべて Access のログイン画面へ転送される。
+- Access の Team domain と AUD tag は、`wrangler.jsonc` の `vars` に自分の値を入れる。実値は Git に入れず、Git 管理外の `wrangler.local.jsonc`(`wrangler.jsonc` のコピー)に置き、`wrangler deploy -c wrangler.local.jsonc` で配備する。シークレットは `ANTHROPIC_API_KEY` と `METRICS_SALT`。
+- 未実施: カスタムドメインへの移行(その後は `workers_dev` を false に)、実機(iPhone)での確認、Analytics Engine の集計の確認。
