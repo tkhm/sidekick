@@ -1,5 +1,7 @@
 // 実機なしで共通部品を確かめる画面。寸法は目安で、実際の見え方は各機種のシミュレーターで確かめる。
 import { rokidScreen, SCREENS } from "../common/layout.js";
+import { errorText } from "../common/display.js";
+import { pair } from "../common/pair.js";
 import { createSidekick } from "../common/sidekick.js";
 import { fileChunks, micChunks } from "./audio.js";
 import { drawLens } from "./lens.js";
@@ -10,7 +12,7 @@ const DEFAULTS = { serverUrl: "http://127.0.0.1:8000", sttProvider: "soniox", la
 
 const config = { ...DEFAULTS, ...(await fetch("../config.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}))) };
 $("server").value = config.serverUrl;
-$("token").value = sessionStorage.getItem("glassToken") ?? "";
+$("token").value = sessionStorage.getItem("glassToken") ?? localStorage.getItem("glassToken") ?? "";
 
 let app = null, source = null, startedAt = null, times = {};
 
@@ -55,6 +57,26 @@ $("connect").addEventListener("submit", async (e) => {
     onListening(s) { $("state").textContent = STATE[s]; if (s === "stopped") halt(); },
   });
   for (const x of document.querySelectorAll("[disabled]")) x.disabled = false;
+});
+
+$("pair").addEventListener("click", async () => {
+  $("pair").disabled = true;
+  try {
+    const serverUrl = $("server").value;
+    const token = await pair({
+      serverUrl,
+      onCode(code) {
+        draw({ lines: [{ role: "body", text: `登録コード ${code}` }, { role: "status", text: "登録ページでコードを入力" }] });
+        $("link").textContent = `登録ページ(${serverUrl.replace(/\/+$/, "")}/glass/join)で ${code} を入力`;
+      },
+    });
+    localStorage.setItem("glassToken", token); // 登録した端末として、次からも使う
+    $("token").value = token;
+    $("connect").requestSubmit();
+  } catch (e) {
+    $("link").textContent = e.status === 404 ? "このサーバーでは使えない。トークンを入れて接続する" : errorText(e.code);
+  }
+  $("pair").disabled = false;
 });
 
 async function listen(open) {

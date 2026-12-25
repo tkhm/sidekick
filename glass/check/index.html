@@ -12,15 +12,16 @@
   #lens { display: block; background: #000; max-width: 100%; }
   #lens .body { fill: #40ff5e; } #lens .status { fill: #40ff5e; opacity: .4; }
   fieldset { border: 0; padding: 0; margin: 20px 0 6px; display: flex; gap: 16px; align-items: center; } fieldset label { display: flex; gap: 4px; font-size: 15px; } fieldset [hidden] { display: none; }
-  #note { font-size: 13px; color: #556; margin: 6px 0; }
+  #note, #note2 { font-size: 13px; color: #556; margin: 6px 0; }
   #interim { color: #667; min-height: 1.6em; } #log { margin: 0; padding-left: 1.2em; } #log .p { color: #889; }
 </style>
 <h1>グラス共通部品の確認</h1>
 <form id="connect">
   <label>サーバーの URL <input id="server" size="30" required></label>
   <label>グラス用トークン <input id="token" type="password" size="30" autocomplete="off" required></label>
-  <button>接続</button> <span id="link">未接続</span>
+  <button>接続</button> <button id="pair" type="button">コードで登録</button> <span id="link">未接続</span>
 </form>
+<p id="note2">音声は Soniox に、文字にした会話は Claude に送られる。周りの人の声も含む。</p>
 <div class="row">
   <button id="mic" disabled>マイクで聞く</button>
   <label>録音を実時間で流す <input id="file" type="file" accept="audio/*" disabled></label>

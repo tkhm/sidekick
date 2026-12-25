@@ -6,6 +6,7 @@ import { buildDisplay } from "../common/display.js";
 import { sseParser } from "../common/events.js";
 import { layoutCards, rokidScreen, SCREENS, statusLine, textPx, wrap } from "../common/layout.js";
 import { createSidekick } from "../common/sidekick.js";
+import { pair } from "../common/pair.js";
 import { soniox } from "../common/soniox.js";
 import { createStt } from "../common/stt.js";
 import { UtteranceBuilder } from "../common/utterance.js";
@@ -276,4 +277,44 @@ test("状態の行: 聞き取りの状態は、止まっているときは話題
   app.setDeviceError("");
   assert.equal(status(), "聞き取り中");
   await app.close();
+});
+
+test("STT: キーの時間が切れたら、エラーを出さずに次のキーで続け、その間の音声を失わない", async () => {
+  const { stt, got } = sttSetup();
+  stt.start();
+  await tick();
+  const first = FakeSocket.all[0];
+  first.open();
+  first.message({ tokens: [{ text: "途中", is_final: true }] });
+  first.message({ tokens: [], error_code: 403, error_message: "Temporary API key session duration limit exceeded." });
+  stt.sendAudio(new Int16Array([5]));
+  await tick();
+  const second = FakeSocket.all[1];
+  second.open();
+  assert.deepEqual([...new Int16Array(second.sent[1])], [5]);
+  assert.deepEqual([got.errors.filter(Boolean), got.keys, first.closed], [[], 2, true]);
+  assert.deepEqual(got.utterances.at(-1), ["途中", false]); // 切れる前に聞こえた分は、確定して送る
+  assert.equal(soniox.parse(JSON.stringify({ error_code: 403, error_message: "Forbidden" }))[0].type, "error");
+  await stt.stop();
+});
+
+test("登録: コードを出して待ち、切れたら新しいコードにし、圏外でも待ち続ける", async () => {
+  const codes = [];
+  const sent = [];
+  const replies = [reply({ token: "t1", code: "AAAA-2222" }), reply({ state: "waiting" }), null, reply({ state: "expired" }), reply({ token: "t2", code: "BBBB-3333" }), reply({ state: "ready" })];
+  const fetch = async (url, o) => {
+    sent.push([o.method, url, o.headers.Authorization]);
+    const r = replies.shift();
+    if (!r) throw new Error("offline");
+    return r;
+  };
+  assert.equal(await pair({ serverUrl: "http://s/", onCode: (c) => codes.push(c), fetch, wait: async () => {} }), "t2");
+  assert.deepEqual(codes, ["AAAA-2222", "BBBB-3333"]);
+  assert.deepEqual([sent[0], sent[1]], [["POST", "http://s/glass/api/pair", undefined], ["GET", "http://s/glass/api/pair", "Bearer t1"]]);
+  await assert.rejects(pair({ serverUrl: "http://s", onCode() {}, fetch: async () => reply({ error: "pair_busy" }, 503) }), { code: "pair_busy" });
+});
+
+test("表示: 上限が近いことを、調べていないときに出す", () => {
+  assert.equal(buildDisplay(view({ near_limit: true })).status, "今月の残りが少なくなりました");
+  assert.equal(buildDisplay(view({ near_limit: true, status: "processing", checking: ["語"] })).status, "調べ中: 語");
 });

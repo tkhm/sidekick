@@ -16,10 +16,12 @@ export const soniox = {
   keepalive: JSON.stringify({ type: "keepalive" }), // 音声を送らないまま20秒たつと、切られる
   finish: "", // 空の文字列で終わりを伝えると、残りの結果と finished が届く
 
-  /** 届いた1件を [{ type: "text", final, interim } | { type: "end" } | { type: "finished" } | { type: "error", ... }] にする。 */
+  /** 届いた1件を [{ type: "text", final, interim } | { type: "end" } | { type: "finished" } | { type: "expired" } | { type: "error", ... }] にする。 */
   parse(raw) {
     const m = JSON.parse(raw);
     if (m.error_code) {
+      // キーに付けた時間の上限(サーバーの KEY_SESSION_SEC)。次のキーで続ける
+      if (m.error_code === 403 && /session duration limit/i.test(m.error_message ?? "")) return [{ type: "expired" }];
       // 400(要求の誤り)、402(残高・予算切れ)は、つなぎ直しても直らない。
       return [{ type: "error", code: `soniox_${m.error_code}`, fatal: m.error_code === 400 || m.error_code === 402 }];
     }
