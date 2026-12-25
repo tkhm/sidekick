@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" role="img" aria-label="声はグラスから STT へ、Sidekick に届くのは文字だけ">
+  <style>
+    svg { --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; } }
+    .bg { fill:var(--panel); } .zone { fill:none; stroke:var(--line); stroke-width:1.4; }
+    .node { fill:var(--panel); stroke:var(--fg); stroke-width:1.3; } .hot { fill:var(--acc-bg); stroke:var(--acc); stroke-width:1.8; }
+    .h { fill:var(--fg); font-size:15px; font-weight:600; } .t { fill:var(--fg); font-size:13px; font-weight:600; }
+    .s { fill:var(--mut); font-size:11.5px; } .z { fill:var(--mut); font-size:11.5px; font-weight:600; } .l { fill:var(--fg); font-size:11.5px; }
+    .ar { fill:none; stroke:var(--fg); stroke-width:1.3; } .dash { stroke-dasharray:5 4; } .life { stroke:var(--line); stroke-width:1.3; stroke-dasharray:3 5; } .sep { stroke:var(--line); }
+    .m { text-anchor:middle; } .e { text-anchor:end; } .tip { fill:var(--fg); }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="tip" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="760" height="452" rx="12"/>
+  <text class="h" x="24" y="32">声はグラスから STT へ、Sidekick に届くのは文字だけ</text>
+  <text class="z" x="24" y="64">人</text>
+  <text class="z" x="200" y="64">グラスとスマホ</text>
+  <text class="z" x="402" y="64">Sidekick（自分のサーバー）</text>
+  <text class="z" x="600" y="64">外部サービス</text>
+  <path class="ar" d="M152 100H198" marker-end="url(#a)"/>
+  <path class="ar dash" d="M200 124H154" marker-end="url(#a)"/>
+  <path class="ar" d="M152 350H186V150H198" marker-end="url(#a)"/>
+  <path class="ar" d="M275 166V202" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ar" d="M330 202V184H380V120H598" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ar" d="M350 228H400" marker-end="url(#a)"/>
+  <path class="ar dash" d="M402 252H352" marker-end="url(#a)"/>
+  <path class="ar" d="M558 240H598" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ar" d="M520 276V350H598" marker-end="url(#a)"/>
+  <text class="l m" x="176" y="93">声</text>
+  <text class="l m" x="176" y="140">表示</text>
+  <text class="l e" x="180" y="264">声</text>
+  <text class="l" x="283" y="188">入出力</text>
+  <text class="l m" x="490" y="112">音声 PCM ／ 認識した文字</text>
+  <text class="l m" x="376" y="221">文字</text>
+  <text class="l m" x="376" y="268">状態</text>
+  <text class="l m" x="579" y="232">往復</text>
+  <text class="l" x="528" y="320">取得</text>
+  <rect class="node" x="24" y="84" width="128" height="72" rx="8"/>
+  <text class="t" x="36" y="116.0">自分（利用者）</text>
+  <text class="s" x="36" y="134.0">グラスを掛けて会話</text>
+  <rect class="node" x="24" y="314" width="128" height="72" rx="8"/>
+  <text class="t" x="36" y="346.0">会話相手</text>
+  <text class="s" x="36" y="364.0">声で関わるだけ</text>
+  <rect class="node" x="200" y="76" width="150" height="88" rx="8"/>
+  <text class="t" x="212" y="107.5">グラス</text>
+  <text class="s" x="212" y="125.5">Even G2 / Rokid</text>
+  <text class="s" x="212" y="142.5">マイクと表示</text>
+  <rect class="node hot" x="200" y="204" width="150" height="72" rx="8"/>
+  <text class="t" x="212" y="227.5">グラス用アプリ</text>
+  <text class="s" x="212" y="245.5">G2 は iPhone で動く</text>
+  <text class="s" x="212" y="262.5">Rokid はグラスで動く</text>
+  <rect class="node" x="402" y="204" width="156" height="72" rx="8"/>
+  <text class="t" x="414" y="227.5">Sidekick</text>
+  <text class="s" x="414" y="245.5">Web 版と同じ Session</text>
+  <text class="s" x="414" y="262.5">＋グラス用の入口</text>
+  <rect class="node" x="600" y="84" width="136" height="72" rx="8"/>
+  <text class="t" x="612" y="107.5">STT 事業者</text>
+  <text class="s" x="612" y="125.5">既定は Soniox</text>
+  <text class="s" x="612" y="142.5">保持なしで使う</text>
+  <rect class="node" x="600" y="204" width="136" height="72" rx="8"/>
+  <text class="t" x="612" y="236.0">Claude API</text>
+  <text class="s" x="612" y="254.0">判断 + Web 検索</text>
+  <rect class="node" x="600" y="314" width="136" height="72" rx="8"/>
+  <text class="t" x="612" y="346.0">記事サイト</text>
+  <text class="s" x="612" y="364.0">サムネイルの取得</text>
+  <text class="s" x="24" y="414">実線 = 声・音声・文字の流れ / 破線 = 利用者に返す表示</text>
+  <rect class="node hot" x="24" y="426" width="16" height="10" rx="2"/>
+  <text class="s" x="48" y="435">色つき = グラス版で新しく作るもの</text>
+</svg>

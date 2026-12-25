@@ -7,7 +7,7 @@
 
 スマートグラス(Even G2)に出したときの見本。会話も応答も台本で、調べる時間は Web 版の実測の平均(約4.5秒)に合わせてある。グラス用は試作中で、実機ではまだ動かしていない(`glass/README.md`)。
 
-設計は `docs/architecture.html`(要求・ASR・モデル・ADR)。設計判断の理由は、そこの ADR に書いてある。`experiments/` は、実験用のスクリプトと評価データ(詳しくは `experiments/README.md`)。
+設計は [docs/architecture.md](docs/architecture.md)(要求・ASR・モデル・ADR)。設計判断の理由は、そこの ADR に書いてある。グラス用の設計は [docs/glass/architecture.md](docs/glass/architecture.md)。`experiments/` は、実験用のスクリプトと評価データ(詳しくは `experiments/README.md`)。
 
 ## 動かす
 

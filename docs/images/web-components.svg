@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 540" role="img" aria-label="ブラウザ、Sidekick サーバー(2種類の入口と共通の共通ロジック)、外部サービスの部品の関係図。共通ロジックの Session が判定・調査を LLM 層に頼み、LLM 層が Claude API を呼び、指標は Analytics Engine へ、カードの URL は画像取得へ渡る">
+  <style>
+    svg { --bg:#f3f6f7; --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; --warn:#a85d00; color:var(--fg); font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --bg:#0f171c; --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; --warn:#e0a24a; } }
+    .zone { fill: none; stroke: var(--line); stroke-width: 1.4; }
+    .node { fill: var(--panel); stroke: var(--fg); stroke-width: 1.4; }
+    .node.hot { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1.8; }
+    .node.plan { stroke-dasharray: 5 4; stroke: var(--mut); }
+    .t { fill: var(--fg); font-size: 13px; font-weight: 500; } .s { fill: var(--mut); font-size: 11px; }
+    .zt { fill: var(--mut); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+    .lbl { fill: var(--fg); font-size: 11.5px; } .lbl.hot { fill: var(--acc); font-weight: 700; }
+    .ar { fill: none; stroke: var(--fg); stroke-width: 1.4; } .ar.hot { stroke: var(--acc); stroke-width: 2; }
+    .ar.back { stroke-dasharray: 5 4; } .ar.dbg { stroke-dasharray: 2 5; opacity: .7; } .lbl.dbg { fill: var(--mut); }
+    .life { stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 3 5; }
+    .note { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1; }
+    .sep { stroke: var(--line); stroke-width: 1; }
+    .bar { fill: var(--panel); stroke: var(--fg); stroke-width: 1.3; } .bar.hot { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1.6; }
+    .bar.old { fill: var(--bg); stroke: var(--mut); stroke-dasharray: 4 3; }
+    .grid { stroke: var(--line); stroke-width: 1; }
+    .mark { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 4 3; } .warn { fill: var(--warn); font-size: 12px; font-weight: 700; }
+  </style>
+  <rect width="920" height="540" rx="12" fill="var(--panel)"/>
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <marker id="a1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--acc)"/></marker></defs>
+  <rect class="zone" x="16" y="40" width="250" height="440" rx="12"/>
+  <rect class="zone" x="296" y="40" width="360" height="440" rx="12"/>
+  <rect class="zone" x="696" y="40" width="208" height="440" rx="12"/>
+  <text class="zt" x="32" y="62">ブラウザ(iPhone / Mac / Pi)</text><text class="zt" x="312" y="62">Sidekick サーバー</text><text class="zt" x="712" y="62">外部サービス</text>
+  <rect class="node" x="36" y="80" width="210" height="64" rx="8"/><text class="t" x="48" y="106">音声認識</text><text class="s" x="48" y="126">voice.js · Web Speech → 認識テキスト</text>
+  <rect class="node" x="36" y="220" width="210" height="70" rx="8"/><text class="t" x="48" y="246">表示</text><text class="s" x="48" y="266">会話ビュー(/) · 詳細 · trace</text><text class="s" x="48" y="278">SSE で状態の全体を受ける</text>
+  <rect class="node" x="316" y="80" width="320" height="56" rx="8"/><text class="t" x="328" y="104">入口(薄いアダプタ)</text><text class="s" x="328" y="122">ホスト: Worker + DO  /  ローカル: FastAPI</text>
+  <rect class="zone" x="312" y="164" width="328" height="246" rx="10"/><text class="zt" x="326" y="184">共通ロジック(実行環境に依存しない)</text>
+  <rect class="node" x="328" y="196" width="140" height="52" rx="8"/><text class="t" x="338" y="218">Session</text><text class="s" x="338" y="236">状態・解析の順序</text>
+  <rect class="node" x="520" y="196" width="104" height="52" rx="8"/><text class="t" x="530" y="218">重複判定</text><text class="s" x="530" y="236">dedupe.py</text>
+  <rect class="node hot" x="344" y="268" width="280" height="52" rx="8"/><text class="t" x="356" y="290">LLM層  判定 → 調査</text><text class="s" x="356" y="308">llm.py · Anthropic / Mock</text>
+  <rect class="node" x="344" y="340" width="280" height="56" rx="8"/><text class="t" x="356" y="362">厳格モードと指標</text><text class="s" x="356" y="380">privacy.py · metrics.py(中身なし)</text>
+  <rect class="node" x="344" y="428" width="280" height="40" rx="8"/><text class="t" x="356" y="452">画像取得  images.py(og:image)</text>
+  <rect class="node hot" x="716" y="268" width="168" height="52" rx="8"/><text class="t" x="728" y="290">Claude API</text><text class="s" x="728" y="308">判定 / 検索つき調査</text>
+  <rect class="node" x="716" y="340" width="168" height="56" rx="8"/><text class="t" x="728" y="362">Analytics Engine</text><text class="s" x="728" y="380">ホストのみ・約90日</text>
+  <rect class="node" x="716" y="428" width="168" height="40" rx="8"/><text class="t" x="728" y="452">記事サイト</text>
+  <path class="ar" d="M246,100 H316" marker-end="url(#a1)"/><text class="lbl" x="281" y="92" text-anchor="middle">POST 発話</text>
+  <path class="ar back" d="M316,124 H286 V252 H246" marker-end="url(#a1)"/><text class="lbl" x="280" y="190" text-anchor="middle" transform="rotate(-90 280 190)">SSE</text>
+  <path class="ar" d="M400,136 V196" marker-end="url(#a1)"/><text class="lbl" x="408" y="154">発話を渡す</text>
+  <path class="ar" d="M468,222 H520" marker-end="url(#a1)"/><text class="lbl" x="494" y="214" text-anchor="middle">検索語</text>
+  <path class="ar hot" d="M398,248 V268" marker-end="url(#a1h)"/><text class="lbl hot" x="408" y="262">判定・調査</text>
+  <path class="ar" d="M328,222 H320 V368 H344" marker-end="url(#a1)"/><text class="lbl" x="334" y="318" text-anchor="middle" transform="rotate(-90 334 318)">記録・指標</text>
+  <path class="ar hot" d="M624,294 H716" marker-end="url(#a1h)"/><text class="lbl hot" x="670" y="286" text-anchor="middle">HTTPS</text>
+  <path class="ar" d="M624,368 H716" marker-end="url(#a1)"/><text class="lbl" x="670" y="360" text-anchor="middle">指標</text>
+  <path class="ar" d="M484,410 V428" marker-end="url(#a1)"/><text class="lbl" x="494" y="423">カードURL</text>
+  <path class="ar" d="M624,448 H716" marker-end="url(#a1)"/><text class="lbl" x="670" y="440" text-anchor="middle">HTTP GET</text>
+  <path class="ar back" d="M236,511 H268"/><text class="s" x="276" y="515">破線 = サーバーから届く更新</text>
+  <rect class="node hot" x="520" y="502" width="26" height="14" rx="3"/><text class="s" x="554" y="514">色つき = LLM と検索の経路</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 484" role="img" aria-label="音声は STT に直結し、サーバーには文字だけが届く">
+  <style>
+    svg { --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; } }
+    .bg { fill:var(--panel); } .zone { fill:none; stroke:var(--line); stroke-width:1.4; }
+    .node { fill:var(--panel); stroke:var(--fg); stroke-width:1.3; } .hot { fill:var(--acc-bg); stroke:var(--acc); stroke-width:1.8; }
+    .h { fill:var(--fg); font-size:15px; font-weight:600; } .t { fill:var(--fg); font-size:13px; font-weight:600; }
+    .s { fill:var(--mut); font-size:11.5px; } .z { fill:var(--mut); font-size:11.5px; font-weight:600; } .l { fill:var(--fg); font-size:11.5px; }
+    .ar { fill:none; stroke:var(--fg); stroke-width:1.3; } .dash { stroke-dasharray:5 4; } .life { stroke:var(--line); stroke-width:1.3; stroke-dasharray:3 5; } .sep { stroke:var(--line); }
+    .m { text-anchor:middle; } .e { text-anchor:end; } .tip { fill:var(--fg); }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="tip" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="760" height="484" rx="12"/>
+  <text class="h" x="24" y="32">音声は STT に直結し、サーバーには文字だけが届く</text>
+  <rect class="zone" x="190" y="88" width="180" height="332" rx="12"/>
+  <text class="z" x="206" y="110">端末</text>
+  <rect class="zone" x="390" y="88" width="200" height="332" rx="12"/>
+  <text class="z" x="406" y="110">自分のサーバー（同居）</text>
+  <text class="z" x="610" y="110">外部</text>
+  <path class="ar" d="M170 166H204" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ar" d="M280 130V72H673V128" marker-end="url(#a)"/>
+  <path class="ar" d="M354 166H404" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ar" d="M574 166H608" marker-end="url(#a)"/>
+  <path class="ar" d="M490 202V228" marker-end="url(#a)"/>
+  <path class="ar" d="M574 266H608" marker-end="url(#a)"/>
+  <path class="ar" d="M574 282H596V366H608" marker-end="url(#a)"/>
+  <path class="ar" d="M354 366H404" marker-end="url(#a)"/>
+  <path class="ar" d="M490 330V304" marker-end="url(#a)"/>
+  <text class="s m" x="476" y="64">音声（一時キーで直結）</text>
+  <rect class="node" x="24" y="130" width="146" height="72" rx="8"/>
+  <text class="t m" x="97" y="153.5">グラス</text>
+  <text class="s m" x="97" y="171.5">Even G2 / Rokid</text>
+  <text class="s m" x="97" y="188.5">マイクと表示</text>
+  <rect class="node hot" x="206" y="130" width="148" height="72" rx="8"/>
+  <text class="t m" x="280" y="153.5">グラス用アプリ</text>
+  <text class="s m" x="280" y="171.5">共通部品＋接続部分</text>
+  <text class="s m" x="280" y="188.5">文字を送り、描く</text>
+  <rect class="node" x="206" y="330" width="148" height="72" rx="8"/>
+  <text class="t m" x="280" y="353.5">Web アプリ版</text>
+  <text class="s m" x="280" y="371.5">ブラウザで使う</text>
+  <text class="s m" x="280" y="388.5">変更しない</text>
+  <rect class="node hot" x="406" y="130" width="168" height="72" rx="8"/>
+  <text class="t m" x="490" y="153.5">グラス用の入口</text>
+  <text class="s m" x="490" y="171.5">トークン検証</text>
+  <text class="s m" x="490" y="188.5">一時キー発行・状態配信</text>
+  <rect class="node" x="406" y="230" width="168" height="72" rx="8"/>
+  <text class="t m" x="490" y="253.5">Session</text>
+  <text class="s m" x="490" y="271.5">流れは Web 版と共有</text>
+  <text class="s m" x="490" y="288.5">選定基準はグラス用を追加</text>
+  <rect class="node" x="406" y="330" width="168" height="72" rx="8"/>
+  <text class="t m" x="490" y="353.5">Web 版の入口</text>
+  <text class="s m" x="490" y="371.5">ログインで保護</text>
+  <text class="s m" x="490" y="388.5">変更しない</text>
+  <rect class="node hot" x="610" y="130" width="126" height="72" rx="8"/>
+  <text class="t m" x="673" y="153.5">Soniox STT</text>
+  <text class="s m" x="673" y="171.5">日本語・逐次</text>
+  <text class="s m" x="673" y="188.5">差し替え可</text>
+  <rect class="node" x="610" y="230" width="126" height="72" rx="8"/>
+  <text class="t m" x="673" y="253.5">Claude API</text>
+  <text class="s m" x="673" y="271.5">判定・検索</text>
+  <text class="s m" x="673" y="288.5">既存</text>
+  <rect class="node" x="610" y="330" width="126" height="72" rx="8"/>
+  <text class="t m" x="673" y="353.5">記事サイト</text>
+  <text class="s m" x="673" y="371.5">サムネイル</text>
+  <text class="s m" x="673" y="388.5">既存</text>
+  <text class="s" x="24" y="446">アプリが動く場所は、G2 では iPhone、Rokid ではグラス。音声は Sidekick のサーバーを通らない</text>
+  <rect class="node hot" x="24" y="460" width="16" height="10" rx="2"/>
+  <text class="s" x="48" y="469">色つき = グラス版で新しく足す部分</text>
+</svg>
