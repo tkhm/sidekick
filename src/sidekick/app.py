@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import subprocess
 import time
 from contextlib import asynccontextmanager
@@ -169,5 +170,14 @@ async def trace_page() -> FileResponse:
 async def detail() -> FileResponse:
     return FileResponse(STATIC / "detail.html")  # 詳しい画面(開発・見返し用)
 
+
+if os.environ.get("GLASS_TOKEN"):  # グラス用の入口(glass/README.md)。設定がなければ、何も足さない
+    from . import glass_app
+
+    app.mount("/glass/api", glass_app.make_app(
+        utterance_model=Utterance,
+        get_session=lambda: app.state.hub.sessions.get(LOCAL_USER),
+        subscribers=lambda: app.state.hub.subscribers.setdefault(LOCAL_USER, set()),
+    ))
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

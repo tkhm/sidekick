@@ -16,6 +16,7 @@ from pyodide.ffi import to_js
 from workers import DurableObject, Response, WorkerEntrypoint
 
 from sidekick.access import AccessError, b64url, verify_access_jwt
+from sidekick.glass import CORS_HEADERS, DEFAULT_KEYS_PER_HOUR, PREFIX, KeyLimiter, STTKeyError, glass_view, read_stt_key, stt_key_request, token_ok
 from sidekick.images import MAX_BYTES, UA, _OgParser
 from sidekick.llm import AnthropicLLM
 from sidekick.metrics import to_datapoint
@@ -108,6 +109,50 @@ async def authenticate(request, env) -> str | None:
     return pseudo_id(str(claims.get("email") or claims.get("sub")), salt)
 
 
+# ---------------------------------------------------------------- グラス用の入口(ADR-G06、G07)
+GLASS_ROUTES = {("GET", "events"), ("POST", "utterance"), ("POST", "reset"), ("POST", "stt-key")}
+
+
+def glass_json(obj, status=200):
+    return Response(json.dumps(obj, ensure_ascii=False), status=status, headers={**JSON_HEADERS, **CORS_HEADERS})
+
+
+async def glass_fetch(request, env, path: str):
+    """Access の代わりに、グラス用トークンを検証して、DO に渡す。CORS のヘッダーは、ここで付ける。"""
+    if request.method == "OPTIONS":
+        return Response(None, status=204, headers=CORS_HEADERS)
+    if not token_ok(request.headers.get("Authorization"), str(env.GLASS_TOKEN)):
+        return glass_json({"error": "unauthorized"}, 401)
+    if (request.method, path[len(PREFIX):]) not in GLASS_ROUTES:
+        return glass_json({"error": "not found"}, 404)
+    # GLASS_USER に Access と同じメールを入れると、Web 版と同じ会話になる(あとで Web 版の画面で見返せる)
+    user = pseudo_id(str(getattr(env, "GLASS_USER", "") or "glass"), str(getattr(env, "METRICS_SALT", "") or ""))
+    init = {"method": request.method, "headers": {"content-type": "application/json"}}
+    if request.method == "POST":
+        init["body"] = await request.text()
+    r = await env.USER_SESSION.getByName(user).fetch(Request.new(f"https://do.internal{path}?u={user}", js(init)))
+    headers = {k: r.headers.get(k) for k in ("content-type", "cache-control") if r.headers.get(k)}
+    return Response(r.body, status=r.status, headers={**headers, **CORS_HEADERS})
+
+
+async def issue_stt_key(env, limiter: KeyLimiter, body: str) -> dict:
+    from js import AbortSignal, fetch
+
+    try:
+        b = json.loads(body)
+        provider = str(b.get("provider", "")) if isinstance(b, dict) else ""
+    except ValueError:
+        provider = ""
+    url, headers, payload = stt_key_request(provider, str(getattr(env, "SONIOX_API_KEY", "") or ""))
+    limiter.take()
+    try:
+        r = await fetch(url, js({"method": "POST", "headers": headers, "body": json.dumps(payload), "signal": AbortSignal.timeout(10000)}))
+        status, data = r.status, json.loads(await r.text())
+    except Exception:  # 圏外、時間切れ、JSON でない応答(例外の内容は出さない)
+        status, data = 0, None
+    return read_stt_key(provider, status, data)
+
+
 # ---------------------------------------------------------------- 画像(og:image)
 async def fetch_image(url: str | None) -> str | None:
     """カードの出典ページから og:image を取る(Workers の fetch)。内部宛ての URL は、そもそも届かないが、形も確かめる。"""
@@ -159,10 +204,12 @@ class Default(WorkerEntrypoint):
         env = self.env
         if str(getattr(env, "KILL_SWITCH", "") or "") == "1":  # 緊急停止(費用・不正の対処。ダッシュボードで変数を入れる)
             return Response("停止中", status=503)
+        path = urlparse(request.url).path
+        if path.startswith(PREFIX) and getattr(env, "GLASS_TOKEN", None):  # 設定がなければ、いままでどおり Access で拒否する
+            return await glass_fetch(request, env, path)
         user = await authenticate(request, env)
         if user is None:
             return Response("forbidden", status=403)
-        path = urlparse(request.url).path
         if path.startswith("/api/"):
             body = await request.text() if request.method == "POST" else None
             init = {"method": request.method, "headers": {"content-type": "application/json"}}
@@ -183,6 +230,9 @@ class UserSession(DurableObject):
     def __init__(self, ctx, env):
         super().__init__(ctx, env)
         self.writers: list = []
+        self.glass_writers: list = []  # グラス用の接続(絞った状態だけを送る)
+        self.glass_last = ""
+        self.key_limiter = KeyLimiter(int(str(getattr(env, "MAX_STT_KEYS_PER_HOUR", "") or DEFAULT_KEYS_PER_HOUR)))
         self.session: Session | None = None
         self.pinging = False
 
@@ -198,28 +248,34 @@ class UserSession(DurableObject):
                                    metrics=AEMetrics(getattr(e, "METRICS", None)), privacy=STRICT, config=cfg)
         return self.session
 
-    def _write(self, text: str) -> None:
+    def _write(self, text: str, writers: list) -> None:
         data = TextEncoder.new().encode(text)
-        for w in list(self.writers):
+        for w in list(writers):
             asyncio.ensure_future(self._safe_write(w, data))
 
     async def _safe_write(self, w, data) -> None:
         try:
             await w.write(data)
         except Exception:  # 切断。接続を外す
-            if w in self.writers:
-                self.writers.remove(w)
+            for writers in (self.writers, self.glass_writers):
+                if w in writers:
+                    writers.remove(w)
 
     def _publish(self, data: str) -> None:
-        self._write(f"data: {data}\n\n")
+        self._write(f"data: {data}\n\n", self.writers)
+        if self.glass_writers:
+            view = json.dumps(glass_view(json.loads(data)), ensure_ascii=False)
+            if view != self.glass_last:  # 発話が増えただけなら、グラスの表示は変わらない
+                self.glass_last = view
+                self._write(f"data: {view}\n\n", self.glass_writers)
 
     async def _ping_loop(self) -> None:
         """接続を保つ(プロキシに切られないため)。接続が無くなったら終わる。"""
         self.pinging = True
         try:
-            while self.writers:
+            while self.writers or self.glass_writers:
                 await asyncio.sleep(PING_SEC)
-                self._write(": ping\n\n")
+                self._write(": ping\n\n", self.writers + self.glass_writers)
         finally:
             self.pinging = False
 
@@ -229,13 +285,23 @@ class UserSession(DurableObject):
         if not user:
             return Response("bad request", status=400)
         s = self._session(user)
-        path = url.path
+        glass = url.path.startswith(PREFIX)
+        path = f"/api/{url.path[len(PREFIX):]}" if glass else url.path
+        if glass and path == "/api/stt-key" and request.method == "POST":
+            try:
+                return json_response(await issue_stt_key(self.env, self.key_limiter, await request.text()))
+            except STTKeyError as e:
+                return json_response({"error": e.code}, e.status)
         if path == "/api/events" and request.method == "GET":
             ts = TransformStream.new()
             w = ts.writable.getWriter()
-            self.writers.append(w)
+            state = s.snapshot()
+            if glass:
+                state = glass_view(state)
+                self.glass_last = json.dumps(state, ensure_ascii=False)
+            (self.glass_writers if glass else self.writers).append(w)
             # 応答を返す前に await しない(読み手がまだ居ないので、書き込みが終わらず、固まる)
-            asyncio.ensure_future(self._safe_write(w, TextEncoder.new().encode(f"data: {json.dumps(s.snapshot(), ensure_ascii=False)}\n\n")))
+            asyncio.ensure_future(self._safe_write(w, TextEncoder.new().encode(f"data: {json.dumps(state, ensure_ascii=False)}\n\n")))
             if not self.pinging:
                 asyncio.ensure_future(self._ping_loop())
             return Response(ts.readable, headers={"content-type": "text/event-stream", "cache-control": "no-cache, no-store"})
