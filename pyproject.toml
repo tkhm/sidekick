@@ -1,7 +1,10 @@
 [project]
 name = "sidekick"
 version = "0.1.0"
-description = "Add your description here"
+description = "対面の会話を聞き取り、役立つ情報を短いカードで出す個人用エージェント"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "tkhm", email = "6651854+tkhm@users.noreply.github.com" }
 ]

@@ -1,6 +1,7 @@
 {
   "name": "sidekick-worker",
   "private": true,
+  "license": "MIT",
   "description": "Sidekick の Cloudflare Worker",
   "devDependencies": {
     "wrangler": "^4.169.0"
