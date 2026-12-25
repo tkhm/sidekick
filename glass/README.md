@@ -42,6 +42,13 @@ Even G2 と Rokid のどちらの画面で見るかは、画面の上で切り�
 | 1回の解析 | 検索2回、カード3枚まで | 検索1回、カード2〜3枚。観点と出典が同じカードは重ねない |
 | 質問も迷いもない話題 | 名指しされたものだけ調べる | 具体的な話題なら調べる。検索は30秒以上空ける |
 
+同じ会話を両方の基準に渡して、カードを見比べる(`ANTHROPIC_API_KEY` が要る。約0.2ドル)。
+
+```
+uv run --env-file .env python experiments/eval_glass_cards.py
+uv run --env-file .env python experiments/eval_glass_cards.py --trace experiments/traces/<ファイル>.json   # 保存した会話で比べる
+```
+
 ## Worker で使う
 
 `worker/README.md` の手順で Web 版を立てたあとに足す。

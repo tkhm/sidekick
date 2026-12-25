@@ -1,4 +1,4 @@
-"""グラス用の基準の検査(費用なし。Claude の応答は偽物)。
+"""グラス用の基準の検査(費用なし。Claude の応答は偽物)。カードの中身の良し悪しは、experiments/eval_glass_cards.py で見る。
 
 実行: uv run python tests/test_glass_llm.py
 """
