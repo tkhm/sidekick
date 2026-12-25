@@ -1,0 +1,7 @@
+{
+  "agentName": "Sidekick",
+  "agentDesc": "会話を聞き取り、役に立つ補足を表示する",
+  "pages": ["pages/index/index"],
+  "permissions": ["RECORD_AUDIO", "INTERNET"],
+  "window": { "navigationBarTitleText": "Sidekick" }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "sidekick-glass-rokid",
+  "private": true,
+  "type": "module",
+  "description": "Rokid Glasses 用の AIUI アプリ",
+  "scripts": {
+    "sim": "node build.mjs --sim && aix preview out/sim",
+    "build": "node build.mjs && aix pack out/app -o out/sidekick.aix"
+  },
+  "devDependencies": { "@yodaos-pkg/aix-cli": "1.0.0" }
+}

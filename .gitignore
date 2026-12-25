@@ -28,3 +28,6 @@ glass/config.json
 
 # 撮ったデモ動画
 glass/demo/out/
+
+# 組み立てた Rokid のアプリ(シミュレーター用はトークンを含む)
+glass/rokid/out/
