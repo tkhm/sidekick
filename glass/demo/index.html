@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Sidekick デモ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14181a; color: #eef2ef; font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+  main { width: 1280px; height: 720px; padding: 36px 44px 32px; display: grid; grid-template: auto 1fr auto / 470px 1fr; column-gap: 40px; row-gap: 26px; overflow: hidden; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 20px; }
+  h1 { margin: 0; font-size: 32px; } header p { margin: 0; font-size: 21px; color: #b9c4bd; }
+  h2 { margin: 0 0 12px; font-size: 18px; font-weight: 500; color: #b9c4bd; display: flex; justify-content: space-between; }
+  section { min-height: 0; display: flex; flex-direction: column; }
+  #talk { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; mask-image: linear-gradient(transparent, #000 40px); }
+  #talk p { margin: 0; padding: 10px 16px; max-width: 400px; font-size: 21px; line-height: 1.5; border-radius: 14px; background: #2a3135; align-self: flex-start; }
+  #talk p.self { background: #35506a; align-self: flex-end; } #talk p.hearing { color: #b4bfb8; }
+  .wearer::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 4px; background: #35506a; }
+  #glass { align-items: center; } #glass h2 { width: 100%; }
+  #lens { background: #000; border-radius: 14px; outline: 2px solid #3b4549; }
+  #lens.even { width: 684px; } #lens.rokid { width: 448px; }
+  #lens .body { fill: #40ff5e; } #lens .status { fill: #40ff5e; opacity: .5; }
+  #app { width: 100%; margin-top: 24px; } #app h2 { margin-bottom: 10px; }
+  #steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  #steps li { padding: 10px 14px; border-radius: 10px; background: #22292c; color: #8b9790; border-top: 4px solid #3b4549; }
+  #steps b { display: block; font-size: 19px; } #steps span { display: block; font-size: 16px; min-height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #steps li.on { background: #3a3522; color: #ffe6a6; border-color: #ffd66b; }
+  footer { grid-column: 1 / -1; font-size: 17px; color: #b9c4bd; display: flex; justify-content: space-between; }
+</style>
+<main>
+  <header><h1>Sidekick</h1><p>話している間に自動で調べ、会話に役立つ情報をスマートグラスに出す</p></header>
+  <section><h2><span>会話</span><span class="wearer">グラスをかけた人</span></h2><div id="talk"></div></section>
+  <section id="glass">
+    <h2><span>グラスの画面(<span id="device"></span> の寸法で再現)</span></h2>
+    <svg id="lens"></svg>
+    <div id="app">
+      <h2>Sidekick がいましていること(この欄は説明用で、グラスには出ない)</h2>
+      <ol id="steps">
+        <li id="hearing"><b>会話を聞く</b><span>止まらずに聞き続ける</span></li>
+        <li id="researching"><b>自動で調べる</b><span></span></li>
+        <li id="shown"><b>グラスの表示を替える</b><span></span></li>
+      </ol>
+    </div>
+  </section>
+  <footer><span id="source"></span><span id="clock"></span></footer>
+</main>
+<script type="module" src="./demo.js"></script>
+</html>

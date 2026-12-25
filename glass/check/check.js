@@ -1,7 +1,8 @@
 // 実機なしで共通部品を確かめる画面。寸法は目安で、実際の見え方は各機種のシミュレーターで確かめる。
-import { rokidScreen, SCREENS, textPx } from "../common/layout.js";
+import { rokidScreen, SCREENS } from "../common/layout.js";
 import { createSidekick } from "../common/sidekick.js";
 import { fileChunks, micChunks } from "./audio.js";
+import { drawLens } from "./lens.js";
 
 const $ = (id) => document.getElementById(id);
 const STATE = { connecting: "音声認識に接続中", listening: "聞き取り中", stopped: "停止" };
@@ -13,24 +14,11 @@ $("token").value = sessionStorage.getItem("glassToken") ?? "";
 
 let app = null, source = null, startedAt = null, times = {};
 
-const SIZE = { even: [576, 288], rokid: [448, 352] };
 const device = () => $("device").querySelector("input:checked").value;
 const currentScreen = () => (device() === "rokid" ? rokidScreen(Number($("size").querySelector("select").value)) : SCREENS.even);
 
 function draw({ lines }) {
-  const screen = currentScreen(), [w, h] = SIZE[device()], left = (w - screen.width) / 2;
-  $("lens").setAttribute("viewBox", `0 0 ${w} ${h}`);
-  $("lens").setAttribute("width", w);
-  $("lens").replaceChildren(...lines.filter((l) => l.text).map((l) => {
-    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    const row = l.role === "status" ? screen.rows - 1 : lines.indexOf(l); // 状態は、いつも一番下の行
-    const top = (h - screen.rows * screen.linePx) / 2 + row * screen.linePx;
-    // ブラウザの書体でも、行の幅は機種の値に合わせる
-    for (const [k, v] of Object.entries({ x: left, y: top + screen.linePx * 0.78, class: l.role, "font-size": screen.fontPx, textLength: textPx(l.text, screen) })) t.setAttribute(k, v);
-    t.setAttribute("xml:space", "preserve"); // 字下げの空白を残す
-    t.textContent = l.text;
-    return t;
-  }));
+  drawLens($("lens"), device(), currentScreen(), lines);
 }
 
 function mark(name) {

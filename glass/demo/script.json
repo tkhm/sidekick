@@ -1,0 +1,40 @@
+{
+  "title": "松本旅行の相談(架空の会話)",
+  "lines": [
+    {"at": 0.5, "speaker": "other", "text": "来月、家族で松本に行くんだ。あの黒いお城が見たくて。"},
+    {"at": 4.2, "speaker": "self", "text": "いいね。ご家族も、お城が好きなの?"},
+    {"at": 6.8, "speaker": "other", "text": "子どもが最近、城にはまっていてね。"},
+    {"at": 11.5, "speaker": "self", "text": "あの黒、漆なんだって。夜は、白い壁の方が浮かび上がるらしいよ。"},
+    {"at": 16, "speaker": "other", "text": "へえ、夜も行ってみようかな。お昼は、そばで決まりだね。"},
+    {"at": 19.8, "speaker": "self", "text": "そばなら、あたたかいのもいいよね。"},
+    {"at": 22.4, "speaker": "other", "text": "寒い時期だしね。何か名物はあるのかな。"},
+    {"at": 27.5, "speaker": "self", "text": "とうじそばはどう? 鍋のつゆで温めて、最後は雑炊にするんだって。"},
+    {"at": 32, "speaker": "other", "text": "それ、食べてみたい!"}
+  ],
+  "source": "script",
+  "views": [
+    { "at": 0, "view": {"status": "idle", "error": "", "topic": "", "checking": [], "moment": null, "cards": [] } },
+    { "at": 3.8, "view": {"status": "processing", "error": "", "topic": "", "checking": [], "moment": null, "cards": [] } },
+    { "at": 5.3, "view": {"status": "processing", "error": "", "topic": "", "checking": ["松本城 黒い 理由"], "moment": null, "cards": [] } },
+    { "at": 8.3, "view": {"status": "updated", "error": "", "topic": "松本城", "checking": [], "moment": "m1", "cards": [
+      {"id": "c1", "title": "壁が黒いのは漆塗り", "summary": "上は白いしっくい、下は黒い漆を塗った板。夜のライトアップでは、白い部分が浮かび上がる。", "confidence": "high"},
+      {"id": "c2", "title": "いまの姫路城より先に建った", "summary": "天守は1593〜94年ごろの築城とされる。いまの姫路城の建築は、17世紀の初め。", "confidence": "high"},
+      {"id": "c3", "title": "5重の天守は、残る城で2つだけ", "summary": "昔の天守が残る城のうち、5重なのは松本城と姫路城だけ。どちらも国宝。", "confidence": "high"}
+    ] } },
+    { "at": 19.5, "view": {"status": "processing", "error": "", "topic": "松本城", "checking": [], "moment": "m1", "cards": [
+      {"id": "c1", "title": "壁が黒いのは漆塗り", "summary": "上は白いしっくい、下は黒い漆を塗った板。夜のライトアップでは、白い部分が浮かび上がる。", "confidence": "high"},
+      {"id": "c2", "title": "いまの姫路城より先に建った", "summary": "天守は1593〜94年ごろの築城とされる。いまの姫路城の建築は、17世紀の初め。", "confidence": "high"},
+      {"id": "c3", "title": "5重の天守は、残る城で2つだけ", "summary": "昔の天守が残る城のうち、5重なのは松本城と姫路城だけ。どちらも国宝。", "confidence": "high"}
+    ] } },
+    { "at": 21, "view": {"status": "processing", "error": "", "topic": "松本城", "checking": ["松本 そば 名物"], "moment": "m1", "cards": [
+      {"id": "c1", "title": "壁が黒いのは漆塗り", "summary": "上は白いしっくい、下は黒い漆を塗った板。夜のライトアップでは、白い部分が浮かび上がる。", "confidence": "high"},
+      {"id": "c2", "title": "いまの姫路城より先に建った", "summary": "天守は1593〜94年ごろの築城とされる。いまの姫路城の建築は、17世紀の初め。", "confidence": "high"},
+      {"id": "c3", "title": "5重の天守は、残る城で2つだけ", "summary": "昔の天守が残る城のうち、5重なのは松本城と姫路城だけ。どちらも国宝。", "confidence": "high"}
+    ] } },
+    { "at": 24, "view": {"status": "updated", "error": "", "topic": "松本のそば", "checking": [], "moment": "m2", "cards": [
+      {"id": "c4", "title": "鍋で温める「とうじそば」", "summary": "松本市の奈川の名物。小さなかごに入れたそばを、鍋のつゆに浸し、温めて食べる。", "confidence": "high"},
+      {"id": "c5", "title": "最後は雑炊にする", "summary": "鍋には、鴨やきのこ、山菜などが入る。うまみの出たつゆで、締めに雑炊を作るのが定番。", "confidence": "high"},
+      {"id": "c6", "title": "もとは特別な日の料理", "summary": "長野県の各地で、冠婚葬祭などの席に出されてきた。奈川では、旅館の宴会から広まった。", "confidence": "high"}
+    ] } }
+  ]
+}

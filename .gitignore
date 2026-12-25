@@ -25,3 +25,6 @@ experiments/NOTEBOOK.md
 
 # グラス用アプリの自分の設定(サーバーの URL)
 glass/config.json
+
+# 撮ったデモ動画
+glass/demo/out/
