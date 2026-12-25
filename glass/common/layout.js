@@ -7,10 +7,10 @@ const EVEN_ASCII = [5, 4, 6, 15, 13, 14, 16, 4, 7, 7, 8, 10, 5, 10, 5, 8, 12, 8,
 
 const ascii = (c) => c >= " " && c <= "~";
 
-/** Rokid の画面。文字の大きさは CSS で変えられる。公式の本文は 15px。半角の幅は見積もり。 */
+/** Rokid の画面(480×352 から、余白を引いた分)。文字の大きさは CSS で変えられる。公式の本文は 15px。半角の幅は見積もり。 */
 export function rokidScreen(fontPx) {
   const linePx = Math.round(fontPx * 1.4);
-  return { width: 428, rows: Math.floor(340 / linePx), fontPx, linePx, charPx: (c) => (ascii(c) ? fontPx * 0.6 : fontPx) };
+  return { width: 460, rows: Math.floor(340 / linePx), fontPx, linePx, charPx: (c) => (ascii(c) ? fontPx * 0.6 : fontPx) };
 }
 
 /** 機種ごとの画面。width は文字を置ける幅、rows は行数。最後の1行は状態の行に使う。 */

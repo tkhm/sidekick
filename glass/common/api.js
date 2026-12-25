@@ -71,7 +71,8 @@ export function createApi({ serverUrl, token, sttProvider = "soniox", fetch = gl
 
   // 状態を受け取り続ける。切れたら、間隔を延ばしながらつなぎ直す。つなぐたびに、最新の状態がまるごと届く。
   function subscribe({ onView, onLink, onError }) {
-    let closed = false, conn = null, timer = null, watchdog = null, delay = RECONNECT_MIN_MS;
+    // タイマーの初期値を null にすると、AIUI の clearTimeout がエラーになる
+    let closed = false, conn = null, timer = 0, watchdog = 0, delay = RECONNECT_MIN_MS;
 
     const retry = () => {
       clearTimeout(watchdog);

@@ -24,9 +24,9 @@ export function createStt({
   if (!p) throw new Error(`未対応の STT 事業者: ${provider}`);
   const builder = new UtteranceBuilder({ onUtterance, onInterim, now });
   let ws = null, ready = false, want = false, gen = 0, delay = RECONNECT_MIN_MS;
-  let buffer = [], buffered = 0, lastSent = 0, timer = null, finished = null;
+  let buffer = [], buffered = 0, lastSent = 0, timer = 0, finished = null;
 
-  const ticker = { id: null };
+  const ticker = { id: 0 }; // timer と同じく null にしない(AIUI の clearInterval がエラーになる)
   const stopTimers = () => { clearTimeout(timer); clearInterval(ticker.id); };
 
   // いまの接続を捨てる。聞いた途中の文字は、確定として残す

@@ -1,7 +1,7 @@
 // グラスの画面を SVG で描く。確認画面とデモ動画の両方で使う。
 import { textPx } from "../common/layout.js";
 
-const SIZE = { even: [576, 288], rokid: [448, 352] };
+const SIZE = { even: [576, 288], rokid: [480, 352] };
 
 export function drawLens(svg, name, screen, lines) {
   const [w, h] = SIZE[name], left = (w - screen.width) / 2;
