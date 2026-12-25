@@ -254,3 +254,26 @@ test("組み合わせ: 新しい順に出し、画面を替えると割り付け
   assert.ok(texts(frames.at(-1).lines)[0].startsWith("個人で試すならFree："));
   app.close();
 });
+
+test("状態の行: 聞き取りの状態は、止まっているときは話題より優先し、異常よりは後にする", async () => {
+  const frames = [];
+  let push;
+  const status = () => frames.at(-1).lines.at(-1).text;
+  const app = createSidekick({ config: { serverUrl: "http://s" }, token: "t", screen: SCREENS.even, onFrame: (f) => frames.push(f),
+    stateText: { connecting: "接続中", listening: "聞き取り中", stopped: "停止中" },
+    platform: { WebSocket: FakeSocket, fetch: async () => reply({ api_key: "k" }), openEvents: (_url, o) => { push = (v) => o.onData(JSON.stringify(v)); return { close() {} }; } } });
+  push(view({ cards: [] }));
+  assert.equal(status(), "停止中");
+  app.start();
+  assert.equal(status(), "接続中");
+  await tick(5);
+  FakeSocket.all.at(-1).open();
+  assert.equal(status(), "話題: 話題");
+  push(view({ cards: [], topic: "" }));
+  assert.equal(status(), "聞き取り中");
+  app.setDeviceError("マイクを開けません");
+  assert.equal(status(), "マイクを開けません");
+  app.setDeviceError("");
+  assert.equal(status(), "聞き取り中");
+  await app.close();
+});
