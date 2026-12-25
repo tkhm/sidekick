@@ -15,7 +15,7 @@ from typing import Callable
 
 PREFIX = "/glass/api/"
 MIN_TOKEN_CHARS = 24  # 短いトークンは、推測されうるので受け付けない
-DEFAULT_KEYS_PER_HOUR = 30  # 一時キーの発行回数の上限(1つのキーで、最長1時間つなげる)
+DEFAULT_KEYS_PER_HOUR = 30  # 一時キーの発行回数の上限(1つのキーで、最長10分つなげる)
 
 # アプリは別オリジン(Even Hub の WebView など)から呼ぶ。Cookie は使わず、トークンだけで守るので、オリジンは絞らない
 CORS_HEADERS = {
@@ -27,7 +27,7 @@ CORS_HEADERS = {
 
 SONIOX_KEY_URL = "https://api.soniox.com/v1/auth/temporary-api-key"
 KEY_EXPIRES_SEC = 60  # 接続を始めるまでの猶予。つないだあとは、切れても続く
-KEY_SESSION_SEC = 3600  # 1つのキーでつなげる長さの上限(キーが漏れたときの費用の歯止め)
+KEY_SESSION_SEC = 600  # 1つのキーでつなげる長さの上限。続けて使うときは、残りを確かめてから、次のキーを渡す
 
 
 class STTKeyError(Exception):
@@ -84,7 +84,7 @@ def read_stt_key(provider: str, status: int, body: object) -> dict:
     return {"provider": provider, "api_key": key, "expires_at": body.get("expires_at")}
 
 
-def glass_view(snapshot: dict) -> dict:
+def glass_view(snapshot: dict, near_limit: bool = False) -> dict:
     """Session のスナップショットから、グラスに出す項目だけを取り出す。
 
     最新の場面のカードを、新しい順に3枚まで出す(1画面に収める。会話中にめくる操作はさせない)。発話・過去の場面・出典の URL は送らない(詳細は Web 版の画面で見る)。
@@ -95,6 +95,7 @@ def glass_view(snapshot: dict) -> dict:
         "error": snapshot.get("error", ""),
         "topic": moment.get("topic") or snapshot.get("topic", ""),
         "checking": list(snapshot.get("checking") or []),
+        "near_limit": near_limit,
         "moment": moment.get("id"),
         "cards": [{k: c.get(k) for k in ("id", "title", "summary", "confidence")} for c in (moment.get("cards") or [])[:3]],
     }

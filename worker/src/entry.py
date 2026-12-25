@@ -1,12 +1,14 @@
 """Cloudflare Workers の入口(薄いアダプタ)。核(sidekick/session.py など)は、ローカルと共通。
 
 - Worker: 認証(Access の JWT を検証)→ 利用者の仮名IDの Durable Object に渡す。画面(静的ファイル)も、ここを通す。
+- Durable Object(Registry): 1つだけ。グラス利用者の登録と、月ごとの使用量を保存する。会話の中身は受け取らない。
 - Durable Object(UserSession): 利用者ごとに1つ。Session(核)を持ち、SSE を配信する。
-プライバシー: 厳格モード固定。トレース・指標・ログに会話の中身を残さない。DO のストレージ(SQL)は使わない。print もしない。
+プライバシー: 厳格モード固定。トレース・指標・ログに会話の中身を残さない。ストレージに書くのは Registry の登録と使用量だけ。print もしない。
 """
 
 import asyncio
 import json
+import re
 import time
 from urllib.parse import urlparse
 
@@ -15,11 +17,13 @@ from js import Object, Request, TextEncoder, TransformStream, URL
 from pyodide.ffi import to_js
 from workers import DurableObject, Response, WorkerEntrypoint
 
+from sidekick.accounts import OPS, SELF, AccountError, Accounts
 from sidekick.access import AccessError, b64url, verify_access_jwt
-from sidekick.glass import CORS_HEADERS, DEFAULT_KEYS_PER_HOUR, PREFIX, KeyLimiter, STTKeyError, glass_view, read_stt_key, stt_key_request, token_ok
+from sidekick.glass import CORS_HEADERS, DEFAULT_KEYS_PER_HOUR, KEY_SESSION_SEC, PREFIX, KeyLimiter, STTKeyError, glass_view, read_stt_key, stt_key_request, token_ok
 from sidekick.glass_llm import glass_uid, with_glass
 from sidekick.images import MAX_BYTES, UA, _OgParser
 from sidekick.llm import AnthropicLLM
+from sidekick.metering import MeteredLLM
 from sidekick.metrics import to_datapoint
 from sidekick.privacy import STRICT, pseudo_id
 from sidekick.session import Session, SessionConfig, Utterance
@@ -47,6 +51,15 @@ patch_anthropic_sse()
 # JS のオブジェクトは、トップレベルに持てない(deploy のスナップショット化で失敗する)。使う場所で作る。
 JSON_HEADERS = {"content-type": "application/json", "cache-control": "no-store"}
 PAGES = {"/": "/glance.html", "/detail": "/detail.html", "/trace": "/trace.html"}
+# ログインなしで開けるファイル。登録ページと、擬似グラスの確認画面
+GLASS_PAGES = {"/glass/join": "/join.html", "/glass/join.js": "/join.js", "/glass/check/": "/glass/check/index.html"}
+GLASS_ASSET = re.compile(r"/glass/(check|common)/[a-z]+\.js")
+ADMIN_OPS = {"overview", "add_user", "invite", "update_user", "remove_user", "remove_device"}
+MAX_BODY = 20000  # グラス用の入口で受ける本文の上限(文字)
+PAGE_HEADERS = {
+    "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+}
 PING_SEC = 15
 JWKS_TTL = 3600
 _jwks: dict = {"at": 0.0, "data": {"keys": []}, "forced": 0.0}  # 公開鍵(Python のデータ。JS のオブジェクトは入れない)
@@ -118,22 +131,129 @@ def glass_json(obj, status=200):
     return Response(json.dumps(obj, ensure_ascii=False), status=status, headers={**JSON_HEADERS, **CORS_HEADERS})
 
 
+def glass_open(env) -> bool:
+    """グラス用の入口を開くか。GLASS_TOKEN があれば1人用、GLASS_INVITE=1 なら招待制。どちらもなければ、すべて Access で拒否する。"""
+    return bool(getattr(env, "GLASS_TOKEN", None)) or str(getattr(env, "GLASS_INVITE", "") or "") == "1"
+
+
+async def registry(env, op: str, **kw) -> dict:
+    """登録と使用量の保存先に頼む。断られたら AccountError。"""
+    r = await env.REGISTRY.getByName("main").fetch(Request.new(f"https://do.internal/{op}", js({"method": "POST", "body": json.dumps(kw)})))
+    data = json.loads(await r.text())
+    if r.status != 200:
+        raise AccountError(r.status, data["error"])
+    return data
+
+
+async def within_rate(env, name: str, request) -> bool:
+    """接続元ごとの回数制限。費用の上限ではなく、大量の要求を保存先の手前で断るためのもの。"""
+    limiter = getattr(env, name, None)
+    if limiter is None:
+        return True
+    return bool((await limiter.limit(js({"key": request.headers.get("cf-connecting-ip") or "unknown"}))).success)
+
+
+def bearer(request) -> str:
+    scheme, _, token = (request.headers.get("Authorization") or "").partition(" ")
+    return token.strip() if scheme.lower() == "bearer" else ""
+
+
+def glass_user(env, account: str) -> str:
+    """会話を持つ DO の名前。1人用で GLASS_USER に Access と同じメールを入れると、Web 版と同じ会話になる。"""
+    name = str(getattr(env, "GLASS_USER", "") or "glass") if account == SELF else f"glass:{account}"
+    return pseudo_id(name, str(getattr(env, "METRICS_SALT", "") or ""))
+
+
+async def glass_page(env, request, path: str):
+    """登録ページと確認画面。該当しなければ None。"""
+    if request.method != "GET":
+        return None
+    if path == "/glass/config.json":
+        u = urlparse(request.url)
+        return json_response({"serverUrl": f"{u.scheme}://{u.netloc}", "sttProvider": "soniox", "languages": ["ja"]})
+    asset = GLASS_PAGES.get(path) or (path if GLASS_ASSET.fullmatch(path) else None)
+    if asset is None:
+        return None
+    r = await env.ASSETS.fetch(f"https://assets.internal{asset}")
+    return with_page_headers(r) if path.startswith("/glass/join") else r
+
+
+def with_page_headers(r):
+    return Response(r.body, status=r.status, headers={"content-type": r.headers.get("content-type") or "text/html", **PAGE_HEADERS})
+
+
+async def glass_join(request, env):
+    """登録ページから届く。招待を持つ人だけが通る。同じ場所のページからだけ呼ぶので、CORS は付けない。"""
+    try:
+        b = json.loads(await request.text())
+        return json_response(await registry(env, "join", key=str(b["key"])[:200], code=str(b["code"])[:40]))
+    except AccountError as e:
+        return json_response({"error": e.code}, e.status)
+    except (ValueError, KeyError, TypeError):
+        return json_response({"error": "bad_request"}, 400)
+
+
+async def glass_pair(request, env):
+    try:
+        if request.method == "POST":
+            return glass_json(await registry(env, "start_pair"))
+        return glass_json(await registry(env, "pair_state", token=bearer(request)[:200]))
+    except AccountError as e:
+        return glass_json({"error": e.code}, e.status)
+
+
 async def glass_fetch(request, env, path: str):
-    """Access の代わりに、グラス用トークンを検証して、DO に渡す。CORS のヘッダーは、ここで付ける。"""
+    """Access の代わりに、端末のトークンを検証して、DO に渡す。CORS のヘッダーは、ここで付ける。"""
     if request.method == "OPTIONS":
         return Response(None, status=204, headers=CORS_HEADERS)
-    if not token_ok(request.headers.get("Authorization"), str(env.GLASS_TOKEN)):
+    pairing = path == PREFIX + "pair" and request.method in ("GET", "POST")
+    if not await within_rate(env, "GLASS_RATE", request) or (pairing and request.method == "POST" and not await within_rate(env, "PAIR_RATE", request)):
+        return glass_json({"error": "too_many_requests"}, 429)
+    if pairing:
+        return await glass_pair(request, env)
+    # GLASS_TOKEN をそのまま使うこともできる(手元の確認やシミュレーター用)
+    if token_ok(request.headers.get("Authorization"), str(getattr(env, "GLASS_TOKEN", "") or "")):
+        account = SELF
+    else:
+        token = bearer(request)[:200]
+        account = (await registry(env, "auth", token=token))["user"] if token else None
+    if not account:
         return glass_json({"error": "unauthorized"}, 401)
     if (request.method, path[len(PREFIX):]) not in GLASS_ROUTES:
         return glass_json({"error": "not found"}, 404)
-    # GLASS_USER に Access と同じメールを入れると、Web 版と同じ会話になる(あとで Web 版の画面で見返せる)
-    user = pseudo_id(str(getattr(env, "GLASS_USER", "") or "glass"), str(getattr(env, "METRICS_SALT", "") or ""))
     init = {"method": request.method, "headers": {"content-type": "application/json"}}
     if request.method == "POST":
         init["body"] = await request.text()
-    r = await env.USER_SESSION.getByName(user).fetch(Request.new(f"https://do.internal{path}?u={user}", js(init)))
+        if len(init["body"]) > MAX_BODY:
+            return glass_json({"error": "too large"}, 413)
+    user = glass_user(env, account)
+    r = await env.USER_SESSION.getByName(user).fetch(Request.new(f"https://do.internal{path}?u={user}&a={account}", js(init)))
     headers = {k: r.headers.get(k) for k in ("content-type", "cache-control") if r.headers.get(k)}
     return Response(r.body, status=r.status, headers={**headers, **CORS_HEADERS})
+
+
+# ---------------------------------------------------------------- 管理画面(Access の後ろ。ADMIN_EMAIL の人だけ)
+async def admin_fetch(request, env, path: str, user: str):
+    email = str(getattr(env, "ADMIN_EMAIL", "") or "")
+    if not email or user != pseudo_id(email, str(getattr(env, "METRICS_SALT", "") or "")):
+        return Response("forbidden", status=403)
+    if request.method == "GET" and path in ("/admin", "/admin/admin.js"):
+        return with_page_headers(await env.ASSETS.fetch("https://assets.internal/admin.html" if path == "/admin" else "https://assets.internal/admin.js"))
+    op = path[len("/admin/api/"):] if path.startswith("/admin/api/") else ""
+    # JSON 以外を断る。ほかのサイトのフォームからは、JSON を送れない
+    if op not in ADMIN_OPS or request.method != "POST" or not (request.headers.get("content-type") or "").startswith("application/json"):
+        return Response("not found", status=404)
+    try:
+        kw = json.loads(await request.text())
+        result = await registry(env, op, **kw)
+        if op in ("update_user", "remove_user", "remove_device"):  # つながっている端末を切る。使える端末は、すぐつなぎ直してくる
+            name = glass_user(env, str(kw["user"]))
+            await env.USER_SESSION.getByName(name).fetch(Request.new(f"https://do.internal/internal/drop?u={name}", js({"method": "POST"})))
+        return json_response(result)
+    except AccountError as e:
+        return json_response({"error": e.code}, e.status)
+    except (ValueError, KeyError, TypeError):
+        return json_response({"error": "bad_request"}, 400)
 
 
 async def issue_stt_key(env, limiter: KeyLimiter, body: str) -> dict:
@@ -206,11 +326,21 @@ class Default(WorkerEntrypoint):
         if str(getattr(env, "KILL_SWITCH", "") or "") == "1":  # 緊急停止(費用・不正の対処。ダッシュボードで変数を入れる)
             return Response("停止中", status=503)
         path = urlparse(request.url).path
-        if path.startswith(PREFIX) and getattr(env, "GLASS_TOKEN", None):  # 設定がなければ、いままでどおり Access で拒否する
-            return await glass_fetch(request, env, path)
+        if path.startswith("/glass/") and glass_open(env):
+            if path.startswith(PREFIX):
+                return await glass_fetch(request, env, path)
+            if path == "/glass/join" and request.method == "POST":
+                if not await within_rate(env, "PAIR_RATE", request):
+                    return json_response({"error": "too_many_requests"}, 429)
+                return await glass_join(request, env)
+            page = await glass_page(env, request, path)
+            if page is not None:
+                return page
         user = await authenticate(request, env)
         if user is None:
             return Response("forbidden", status=403)
+        if path == "/admin" or path.startswith("/admin/"):
+            return await admin_fetch(request, env, path, user)
         if path.startswith("/api/"):
             body = await request.text() if request.method == "POST" else None
             init = {"method": request.method, "headers": {"content-type": "application/json"}}
@@ -226,6 +356,29 @@ class Default(WorkerEntrypoint):
         return await env.ASSETS.fetch(f"https://assets.internal{asset}")
 
 
+# ---------------------------------------------------------------- Durable Object(登録と使用量。1つだけ)
+class Registry(DurableObject):
+    def __init__(self, ctx, env):
+        super().__init__(ctx, env)
+        self.accounts = Accounts(self._sql, self_key=str(getattr(env, "GLASS_TOKEN", "") or ""),
+                                 total_usd=float(str(getattr(env, "TOTAL_LIMIT_USD", "") or 50)))
+
+    def _sql(self, query: str, *args) -> list[dict]:
+        return [dict(row) for row in self.ctx.storage.sql.exec(query, *args).toArray()]  # ctx は、値を Python の型にして返す
+
+    async def fetch(self, request):
+        op = urlparse(request.url).path[1:]
+        if op not in OPS:
+            return json_response({"error": "not_found"}, 404)
+        try:
+            result = getattr(self.accounts, op)(**json.loads(await request.text()))
+        except AccountError as e:
+            return json_response({"error": e.code}, e.status)
+        except (TypeError, ValueError, AttributeError):  # 項目の過不足や型の誤り。例外の内容は出さない
+            return json_response({"error": "bad_request"}, 400)
+        return json_response({"user": result} if op == "auth" else result)
+
+
 # ---------------------------------------------------------------- Durable Object(利用者ごと)
 class UserSession(DurableObject):
     def __init__(self, ctx, env):
@@ -234,6 +387,8 @@ class UserSession(DurableObject):
         self.glass_writers: list = []  # グラス用の接続(絞った状態だけを送る)
         self.glass_last = ""
         self.key_limiter = KeyLimiter(int(str(getattr(env, "MAX_STT_KEYS_PER_HOUR", "") or DEFAULT_KEYS_PER_HOUR)))
+        self.account = ""  # グラスから使われたときの利用者。使用量をこの人に付ける
+        self.near_limit = False
         self.session: Session | None = None
         self.pinging = False
 
@@ -241,8 +396,10 @@ class UserSession(DurableObject):
         if self.session is None:
             e = self.env
             llm = AnthropicLLM("claude-haiku-5-5", "web_search_20250305", "disabled", "disabled", api_key=str(e.ANTHROPIC_API_KEY))
-            if getattr(e, "GLASS_TOKEN", None):  # グラスから来た発話にだけ、グラス用の基準を使う
+            if glass_open(e):  # グラスから来た発話にだけ、グラス用の基準を使う
                 llm = with_glass(llm)
+            if self.account:
+                llm = MeteredLLM(llm, self._quota, self._record)
             cfg = SessionConfig(
                 max_runs_per_min=int(str(getattr(e, "MAX_RUNS_PER_MIN", "20") or 20)),
                 max_searches_per_hour=int(str(getattr(e, "MAX_SEARCHES_PER_HOUR", "150") or 150)),
@@ -250,6 +407,12 @@ class UserSession(DurableObject):
             self.session = Session(llm, user=user, publish=self._publish, fetch_image=fetch_image,
                                    metrics=AEMetrics(getattr(e, "METRICS", None)), privacy=STRICT, config=cfg)
         return self.session
+
+    async def _quota(self) -> dict:
+        return await registry(self.env, "quota", user=self.account)
+
+    async def _record(self, **used) -> None:
+        self.near_limit = (await registry(self.env, "record", user=self.account, **used))["near"]
 
     def _write(self, text: str, writers: list) -> None:
         data = TextEncoder.new().encode(text)
@@ -264,10 +427,16 @@ class UserSession(DurableObject):
                 if w in writers:
                     writers.remove(w)
 
+    async def _close(self, w) -> None:
+        try:
+            await w.close()
+        except Exception:  # すでに切れている
+            pass
+
     def _publish(self, data: str) -> None:
         self._write(f"data: {data}\n\n", self.writers)
         if self.glass_writers:
-            view = json.dumps(glass_view(json.loads(data)), ensure_ascii=False)
+            view = json.dumps(glass_view(json.loads(data), self.near_limit), ensure_ascii=False)
             if view != self.glass_last:  # 発話が増えただけなら、グラスの表示は変わらない
                 self.glass_last = view
                 self._write(f"data: {view}\n\n", self.glass_writers)
@@ -284,23 +453,38 @@ class UserSession(DurableObject):
 
     async def fetch(self, request):
         url = urlparse(request.url)
-        user = (dict(p.split("=", 1) for p in url.query.split("&") if "=" in p)).get("u", "")
+        q = dict(p.split("=", 1) for p in url.query.split("&") if "=" in p)
+        user = q.get("u", "")
         if not user:
             return Response("bad request", status=400)
+        if url.path == "/internal/drop":
+            for w in self.glass_writers:
+                asyncio.ensure_future(self._close(w))
+            self.glass_writers = []
+            return json_response({"ok": True})
+        if q.get("a") and not self.account:
+            self.account = q["a"]
+            if self.session is not None:  # Web 版が先に使っていた会話。ここから数え始める
+                self.session.llm = MeteredLLM(self.session.llm, self._quota, self._record)
         s = self._session(user)
         glass = url.path.startswith(PREFIX)
         path = f"/api/{url.path[len(PREFIX):]}" if glass else url.path
         if glass and path == "/api/stt-key" and request.method == "POST":
+            quota = await registry(self.env, "reserve_stt", user=self.account, seconds=KEY_SESSION_SEC)
+            if not quota["ok"]:
+                return json_response({"error": quota["code"]}, 429)
+            self.near_limit = quota["near"]
             try:
                 return json_response(await issue_stt_key(self.env, self.key_limiter, await request.text()))
-            except STTKeyError as e:
+            except STTKeyError as e:  # キーを渡していないので、先に数えた分を戻す
+                await self._record(stt_sec=-KEY_SESSION_SEC)
                 return json_response({"error": e.code}, e.status)
         if path == "/api/events" and request.method == "GET":
             ts = TransformStream.new()
             w = ts.writable.getWriter()
             state = s.snapshot()
             if glass:
-                state = glass_view(state)
+                state = glass_view(state, self.near_limit)
                 self.glass_last = json.dumps(state, ensure_ascii=False)
             (self.glass_writers if glass else self.writers).append(w)
             # 応答を返す前に await しない(読み手がまだ居ないので、書き込みが終わらず、固まる)

@@ -13,7 +13,15 @@ Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共�
 | `../src/sidekick/glass_llm.py` | カードに何を出すかの基準とプロンプト |
 | `../src/sidekick/glass.py` | サーバーの入口の共通部分。ローカル版は `glass_app.py`、Worker 版は `worker/src/entry.py` がつなぐ |
 
-音声は、アプリから STT 事業者(Soniox)に直接届く。Sidekick のサーバーに届くのは文字だけ。
+## 音声と文字の送り先
+
+聞き取り中は、会話の相手や周りの人の声も送られる。使う人は、先に相手に伝える。登録ページは、同じことを示し、確認を求めてから登録する。
+
+| 送り先 | 送るもの | 残るもの |
+|---|---|---|
+| Soniox(音声認識) | マイクの音声。アプリから直接届き、Sidekick のサーバーは通らない | リアルタイム認識では、音声も文字も保存しない([説明](https://docs.soniox.com/security-and-privacy))。使った時間などの記録は残る |
+| Claude(Anthropic の API) | 文字にした会話。調べることを決め、Web で検索する | 原則30日以内に削除される。規約違反の疑いなどでは、より長く残ることがある([説明](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)) |
+| Sidekick のサーバー | 文字にした会話 | 会話とカードはメモリにだけ置き、保存しない。Worker 版が保存するのは、利用者の呼び名、登録した端末、月ごとの使用量だけ |
 
 ## ブラウザで動かす
 
@@ -54,27 +62,35 @@ uv run --env-file .env python experiments/eval_glass_cards.py --trace experiment
 
 ## Worker で使う
 
-`worker/README.md` の手順で Web 版を立てたあとに足す。
+使い方は2つある。コードは同じで、設定で決まる。どちらも設定しなければ、グラス用の入口は開かない。
 
-| 名前 | 種類 | 内容 |
+| | 招待制(知り合いやベータ登録した人が使う) | 1人用(自分のサーバーを立てる) |
 |---|---|---|
-| `GLASS_TOKEN` | シークレット、必須 | グラス用トークン。24文字以上 |
-| `SONIOX_API_KEY` | シークレット、必須 | Soniox のキー。事業者の管理画面で、利用上限を付ける |
-| `GLASS_USER` | シークレット | Access でログインするメール。入れると Web 版と同じ会話になり、Web 版の画面で見返せる。なければ、別の会話になる |
-| `MAX_STT_KEYS_PER_HOUR` | 変数 | 一時キーの発行回数の上限。既定は30。数はメモリにだけ持ち、DO が休止すると戻る |
+| 設定 | `GLASS_INVITE=1` | `GLASS_TOKEN`。両方あれば、こちらになる |
+| 端末の登録 | サービス提供者が送る招待リンクを開き、グラスに出た8文字のコードを入れる | `/glass/join` を開き、`GLASS_TOKEN` とコードを入れる |
+| 使える量 | 1人ごとの月の上限と、全体の月の上限 | 全体の月の上限 |
+| 端末を止める | 管理画面 `/admin` で、端末か利用者ごと | `GLASS_TOKEN` を変える。すべての端末が止まる |
 
-Access では、`/glass/api/*` だけを対象から外す(パスを指定したアプリケーションを足し、ポリシーを Bypass にする)。ほかのパスが、ログイン画面に転送されたままであることを確かめる。
+設定の手順は `worker/README.md` にある。1人用では、`GLASS_TOKEN` をそのまま接続に使うこともできる(シミュレーターや手元の確認用)。
+
+Worker は、擬似グラスの確認画面も `/glass/check/` で配信する。「コードで登録」を押すと、グラスの端末と同じ手順で登録できる。
+
+ローカル版(`uv run sidekick`)には、コードでの登録と月の上限がない。`GLASS_TOKEN` だけで使う。
 
 ## 入口の仕様
 
-すべて `Authorization: Bearer <GLASS_TOKEN>` が要る。
+`pair` のほかは、すべて `Authorization: Bearer <端末のトークン>` が要る。
 
 | パス | 動作 |
 |---|---|
+| `POST /glass/api/pair` | 登録を始める。端末のトークンと、画面に出すコードを返す(10分有効)。トークンは、登録が済むまで使えない |
+| `GET /glass/api/pair` | 登録の状態を返す。`waiting`、`ready`、`expired` のどれか |
 | `POST /glass/api/utterance` | 発話を渡す。形は Web 版の `/api/utterance` と同じ |
 | `GET /glass/api/events` | 表示に要る項目だけの状態を、SSE で配信する |
 | `POST /glass/api/reset` | 新しい会話にする |
-| `POST /glass/api/stt-key` | `{"provider": "soniox"}` を渡すと、1回だけ使える一時キーを返す |
+| `POST /glass/api/stt-key` | `{"provider": "soniox"}` を渡すと、1回だけ使える一時キーを返す。1本で10分まで聞き取れ、その先は、アプリが次のキーで続ける |
+
+使えないときは `{"error": "..."}` を返す。上限に達したときは 429 で、`quota_user`(本人の月の上限)か `quota_total`(全体の月の上限)。登録されていない、または止められた端末は 401。
 
 ## 機種の接続部分で書くこと
 
@@ -93,6 +109,7 @@ app.setDeviceError(text); // マイクの異常などを状態の行に出す。
 |---|---|---|
 | マイク → `sendAudio`(PCM 16 kHz・16 bit・モノラル) | `audioControl` の音声 | `getUserMedia` と `MediaRecorder`。WAV で届くので、変換する(`rokid/app/lib/`) |
 | `onFrame` → 描画(行分けは済んでいる) | テキストのコンテナ。状態の行だけ `textColor` で暗くする | `text`。状態の行だけ不透明度を下げる(`rokid/app/pages/index/index.ink`) |
+| 登録 → `pair`(`common/pair.js`)。コードを画面に出し、返ったトークンを保存する | 初回と、401 のとき | 初回と、401 のとき |
 | 操作 → `newConversation` | メニュー(タップのあとに長押し) | タップ、スワイプ |
 | トークンの保存 | `bridge.setLocalStorage` | アプリを開くときの引数で渡し、`localStorage` に保存する |
 | `platform.openEvents` | `XMLHttpRequest`(`even/events.js`)。既定の `fetch` は、Linux のシミュレーターで表示が遅れる | 既定の `openFetchEvents` に、打ち切りの時間を延ばす設定を渡す |
@@ -153,5 +170,6 @@ node film.mjs out/run.json --out out/real
 | 状態の配信(SSE)が続くか | `platform.openEvents`。逐次受信できなければ、サーバーに WebSocket の入口を足す |
 | STT の WebSocket がつながるか(Rokid はスマホの回線) | `platform.WebSocket`。つながらなければ、Rokid は代替案(Android アプリ) |
 | スマホをロックしたまま、短い会話(仮に5分)の間続くか。止まっても、1操作で再開できるか | 復帰の処理(`resume`)。どちらもできなければ、使い方か構成を見直す |
+| 10分ごとの一時キーの切り替えで、話が欠けないか | `stt.js` の `expired` の処理。欠けるなら、切れる前に次をつなぐ |
 | 発話の切れ目と、暫定の文字の間隔が合うか | `soniox.js` の開始メッセージ、`utterance.js` の先頭の定数 |
 | グラスのマイクの音で、認識の精度が足りるか | `soniox.js` の設定。足りなければ、事業者を足す(`stt.js` の `PROVIDERS` と `glass.py`) |

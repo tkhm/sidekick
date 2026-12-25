@@ -10,14 +10,20 @@
   // 会話の中身を残さないため、ログ・トレースは無効にする(既定で有効なので、明示する)
   "observability": { "enabled": false },
   // 画面(静的ファイル)も、必ず Worker を通す(JWT の検証を、すべてのパスにかける)
-  "assets": { "directory": "../src/sidekick/static", "binding": "ASSETS", "html_handling": "none", "run_worker_first": true },
-  "durable_objects": { "bindings": [{ "name": "USER_SESSION", "class_name": "UserSession" }] },
+  "assets": { "directory": "assets", "binding": "ASSETS", "html_handling": "none", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "USER_SESSION", "class_name": "UserSession" }, { "name": "REGISTRY", "class_name": "Registry" }] },
   // v1 は、検証用スパイクの DO クラス(Session)。v2 で、それを消して UserSession に替える
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Session"] },
-    { "tag": "v2", "new_sqlite_classes": ["UserSession"], "deleted_classes": ["Session"] }
+    { "tag": "v2", "new_sqlite_classes": ["UserSession"], "deleted_classes": ["Session"] },
+    { "tag": "v3", "new_sqlite_classes": ["Registry"] }
   ],
   "analytics_engine_datasets": [{ "binding": "METRICS", "dataset": "sidekick_metrics" }],
+  // グラス用の入口の回数制限(接続元ごと、1分あたり)。PAIR_RATE は、登録の開始とコードの入力
+  "ratelimits": [
+    { "name": "GLASS_RATE", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
+    { "name": "PAIR_RATE", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
   // 自分の Access の値を入れる(空のままだと、すべて 503 で拒否する)。実値は Git に入れず、Git 管理外の wrangler.local.jsonc に置く
-  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "MAX_RUNS_PER_MIN": "20", "MAX_SEARCHES_PER_HOUR": "150" }
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "MAX_RUNS_PER_MIN": "20", "MAX_SEARCHES_PER_HOUR": "150", "TOTAL_LIMIT_USD": "50" }
 }

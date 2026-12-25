@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidekick 利用者の管理</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5dad6, #333a35); --mut: light-dark(#5a645d, #9aa69e); }
+  body { font: 15px/1.6 system-ui, sans-serif; margin: 0 auto; padding: 20px 16px 40px; max-width: 760px; color: light-dark(#1c1f1d, #e6eae7); background: light-dark(#f6f7f6, #141715); }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin: 0; overflow-wrap: anywhere; }
+  form, .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 8px 0; }
+  label { display: grid; font-size: 13px; color: var(--mut); } input { font: inherit; padding: 6px 8px; min-width: 0; color: light-dark(#1c1f1d, #e6eae7); background: light-dark(#fff, #1d221e); border: 1px solid light-dark(#aab3ac, #4c564f); border-radius: 6px; } input[type=number] { width: 6em; }
+  button { font: inherit; padding: 6px 12px; } section { border-top: 1px solid var(--line); padding: 14px 0; } section p { margin: 4px 0; }
+  progress { width: 100%; } .mut { color: var(--mut); font-size: 13px; } #link { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; } #link input { width: 100%; box-sizing: border-box; } [hidden] { display: none !important; }
+</style>
+<h1>利用者の管理</h1>
+<p id="total"></p>
+<progress id="bar" max="1" value="0" aria-label="全体の使用量"></progress>
+<form id="add">
+  <label>呼び名 <input id="name" maxlength="40" required></label>
+  <label>月の上限(ドル) <input id="limit" type="number" min="1" max="1000" step="1" value="10" required></label>
+  <button>招待を作る</button>
+</form>
+<div id="link" hidden>
+  <p id="linkFor"></p>
+  <input id="url" readonly aria-label="招待リンク">
+  <div class="row"><button id="copy" type="button">コピー</button> <span class="mut">3日間有効。1台を登録すると使えなくなる。ここを離れると、もう表示できない。</span></div>
+</div>
+<p id="message" role="status"></p>
+<div id="users"></div>
+<script type="module" src="/admin/admin.js"></script>
+</html>

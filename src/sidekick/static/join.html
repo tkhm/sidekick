@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidekick グラスの登録</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.7 system-ui, sans-serif; margin: 0 auto; padding: 20px 16px 40px; max-width: 560px; color: light-dark(#1c1f1d, #e6eae7); background: light-dark(#f6f7f6, #141715); }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin: 24px 0 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; } th, td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid light-dark(#d5dad6, #333a35); } th { font-weight: 600; white-space: nowrap; }
+  label { display: grid; gap: 4px; margin: 16px 0; } label.check { display: flex; gap: 10px; align-items: start; } label.check input { flex: none; width: 20px; height: 20px; margin: 4px 0 0; }
+  input { font: inherit; padding: 10px; min-width: 0; border: 1px solid light-dark(#aab3ac, #4c564f); border-radius: 8px; background: light-dark(#fff, #1d221e); color: inherit; }
+  #code { font-size: 22px; letter-spacing: .1em; text-transform: uppercase; }
+  button { font: inherit; font-weight: 600; padding: 12px 20px; width: 100%; border: 0; border-radius: 8px; background: light-dark(#1d6b3a, #57c27d); color: light-dark(#fff, #0c1a11); }
+  button:disabled { opacity: .5; } #message { min-height: 1.7em; font-weight: 600; } [hidden] { display: none !important; }
+</style>
+<h1>グラスの登録</h1>
+<form id="form">
+  <h2>使う前に: 音声と文字の送り先</h2>
+  <p>聞き取り中は、自分の声だけでなく、<strong>会話の相手や周りの人の声も</strong>外部のサービスに送られる。相手にも伝えてから使う。</p>
+  <table>
+    <tr><th>Soniox</th><td>マイクの音声を送り、文字に変える。Soniox は、音声も文字も保存しないとしている。(<a href="https://docs.soniox.com/security-and-privacy" target="_blank" rel="noopener">説明</a>)</td></tr>
+    <tr><th>Claude<br>(Anthropic)</th><td>文字にした会話を送り、調べることを決めて、Web で検索する。受け取った内容は、原則30日以内に削除される。規約違反の疑いなどでは、より長く残ることがある。(<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" target="_blank" rel="noopener">説明</a>)</td></tr>
+    <tr><th>このサービス</th><td>音声は受け取らない。文字とカードは会話の間だけメモリに置き、保存しない。保存するのは、呼び名、登録した端末、月ごとの使用量だけ。</td></tr>
+  </table>
+  <label class="check"><input type="checkbox" id="agree" required> <span>送り先と、相手の声も送られることを理解した</span></label>
+  <label id="keyRow">招待の文字列(自分で立てたサーバーでは GLASS_TOKEN) <input id="key" type="password" autocomplete="off" required></label>
+  <label>グラスに出ている8文字のコード <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" required></label>
+  <button id="send">登録する</button>
+</form>
+<p id="message" role="status"></p>
+<script type="module" src="/glass/join.js"></script>
+</html>
