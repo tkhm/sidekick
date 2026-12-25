@@ -1,0 +1,8 @@
+{
+  "name": "sidekick-glass-demo",
+  "private": true,
+  "type": "module",
+  "description": "デモ動画の撮影",
+  "scripts": { "film": "node film.mjs", "record": "node record.mjs" },
+  "dependencies": { "playwright": "1.63.0" }
+}
