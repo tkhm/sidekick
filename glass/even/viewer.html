@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even G2 シミュレーター</title>
+<style>
+  body { font: 15px/1.6 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 900px; color: #1c1f1d; background: #f6f7f6; }
+  img { display: block; width: 100%; aspect-ratio: 2; background: #000; } button { font: inherit; padding: 6px 14px; margin: 12px 6px 0 0; }
+</style>
+<img id="glasses" alt="グラスの画面">
+<button data-action="click">タップ</button><button data-action="context_menu">メニューを開く・閉じる</button><button data-action="up">上</button><button data-action="down">下</button><button data-action="double_click">ダブルタップ(終了)</button>
+<p id="note" role="status"></p>
+<p>メニューは「上」「下」で選び、「タップ」で決める。マイクは、シミュレーターを動かしている機器のものを使う。</p>
+<script type="module">
+const img = document.getElementById("glasses"), note = document.getElementById("note");
+let shown = null;
+async function refresh() {
+  try {
+    const r = await fetch("/sim/screenshot/glasses", { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const next = URL.createObjectURL(await r.blob());
+    img.src = next;
+    if (shown) URL.revokeObjectURL(shown);
+    shown = next;
+    note.textContent = "";
+  } catch { note.textContent = "シミュレーターにつながらない(起動中か、終了した)"; }
+  setTimeout(refresh, 400);
+}
+refresh();
+for (const b of document.querySelectorAll("button")) b.addEventListener("click", () =>
+  fetch("/sim/input", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: b.dataset.action }) }).catch(() => {}));
+</script>
+</html>

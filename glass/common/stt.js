@@ -3,7 +3,7 @@
 import { soniox } from "./soniox.js";
 import { UtteranceBuilder } from "./utterance.js";
 
-const PROVIDERS = { soniox };
+export const PROVIDERS = { soniox };
 const BYTES_PER_SEC = 32000;
 const MAX_BUFFER_BYTES = 10 * BYTES_PER_SEC; // つながるまでの音声をためる長さ。超えたら、古い方から捨てる
 const CONNECT_TIMEOUT_MS = 15000;

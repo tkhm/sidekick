@@ -1,0 +1,20 @@
+{
+  "name": "sidekick-glass-even",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Even G2 のアプリ(Even Hub)",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node start.mjs",
+    "check": "node check-simulator.mjs",
+    "pack": "node build.mjs && evenhub pack dist/app.json dist/app -o dist/sidekick.ehpk"
+  },
+  "dependencies": { "@evenrealities/even_hub_sdk": "0.0.16" },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.3.2",
+    "@evenrealities/evenhub-simulator": "0.9.5",
+    "ws": "^8.18.0"
+  }
+}

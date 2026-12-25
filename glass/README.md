@@ -4,6 +4,7 @@ Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共�
 
 | 場所 | 中身 |
 |---|---|
+| `even/` | Even G2 のアプリ。動かし方、操作、実機で確かめることは `even/README.md` |
 | `common/` | 共通部品(素の JS、依存なし)。入口は `sidekick.js` の `createSidekick` |
 | `rokid/` | Rokid Glasses 用の AIUI アプリ。[動かし方と、実機で確かめること](rokid/README.md) |
 | `demo/` | デモ動画の撮影。台本の会話を再生し、グラスの画面の変化を MP4 と GIF にする |
@@ -83,16 +84,19 @@ app.start();             // 聞き取りを始める。マイクの音声は app
 app.stop();
 app.newConversation();
 app.resume();            // アプリが裏から戻ったとき
+app.setDeviceError(text); // マイクの異常などを状態の行に出す。"" で消す
 ```
+
+`createSidekick` に `stateText`(`connecting`・`listening`・`stopped` の文)を渡すと、状態の行に聞き取りの状態も出る。
 
 | つなぐもの | Even G2 | Rokid(AIUI) |
 |---|---|---|
 | マイク → `sendAudio`(PCM 16 kHz・16 bit・モノラル) | `audioControl` の音声 | `getUserMedia` と `MediaRecorder`。WAV で届くので、変換する(`rokid/app/lib/`) |
 | `onFrame` → 描画(行分けは済んでいる) | テキストのコンテナ。状態の行だけ `textColor` で暗くする | `text`。状態の行だけ不透明度を下げる(`rokid/app/pages/index/index.ink`) |
-| 操作 → `newConversation` | タップ、長押しなど | タップ、スワイプ |
+| 操作 → `newConversation` | メニュー(タップのあとに長押し) | タップ、スワイプ |
 | トークンの保存 | `bridge.setLocalStorage` | アプリを開くときの引数で渡し、`localStorage` に保存する |
-| `platform.openEvents` | 既定のまま(要確認) | 既定の `openFetchEvents` に、打ち切りの時間を延ばす設定を渡す |
-| 復帰 → `resume` | 裏から戻ったとき | 画面が再び点いたとき |
+| `platform.openEvents` | `XMLHttpRequest`(`even/events.js`)。既定の `fetch` は、Linux のシミュレーターで表示が遅れる | 既定の `openFetchEvents` に、打ち切りの時間を延ばす設定を渡す |
+| 復帰 → `resume` | 音声が途切れて、戻ったとき | 画面が再び点いたとき |
 
 ## 画面の割り付け
 
