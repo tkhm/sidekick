@@ -137,7 +137,7 @@ def test_utterance_to_card_shares_web_session():
     assert any(v["checking"] for v in views)
     with urllib.request.urlopen(BASE + "/api/events", timeout=10) as r:  # Web 版の画面にも、同じ会話が出る
         web = json.loads(r.readline()[5:])
-    assert web["turns"][0]["uid"] == "g1" and web["cards"][0]["url"]
+    assert web["turns"][0]["uid"] == "glass:g1" and web["cards"][0]["url"]
     assert call("POST", "/glass/api/reset")[0] == 200
 
 

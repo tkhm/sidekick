@@ -7,7 +7,7 @@ FastAPI の入口(app.py)・静的ファイルは、Worker には要らないの
 import shutil
 from pathlib import Path
 
-CORE = ["__init__.py", "access.py", "dedupe.py", "glass.py", "images.py", "llm.py", "metrics.py", "privacy.py", "session.py"]
+CORE = ["__init__.py", "access.py", "dedupe.py", "glass.py", "glass_llm.py", "images.py", "llm.py", "metrics.py", "privacy.py", "session.py"]
 src = Path(__file__).resolve().parents[1] / "src" / "sidekick"
 dst = Path(__file__).resolve().parent / "src" / "sidekick"
 shutil.rmtree(dst, ignore_errors=True)

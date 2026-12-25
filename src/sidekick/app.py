@@ -86,6 +86,10 @@ class Hub:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     llm = make_llm()
+    if os.environ.get("GLASS_TOKEN"):  # グラスから来た発話にだけ、グラス用の基準を使う
+        from .glass_llm import with_glass
+
+        llm = with_glass(llm)
     hub = app.state.hub = Hub(llm, mode_from_env())
     print(f"[sidekick] LLM: {llm.name} / privacy: {hub.privacy}")
     yield

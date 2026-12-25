@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
 from .glass import CORS_HEADERS, DEFAULT_KEYS_PER_HOUR, KeyLimiter, STTKeyError, glass_view, read_stt_key, stt_key_request, token_ok
+from .glass_llm import glass_uid
 from .session import Session, SessionLimit, Utterance as CoreUtterance
 
 PING_SEC = 15
@@ -62,7 +63,7 @@ def make_app(*, get_session: Callable[[], Session], subscribers: Callable[[], se
             u = utterance_model.model_validate_json(await request.body())
         except ValidationError:  # 既定の 422 は、送られた文字をそのまま返すので使わない
             return _json({"error": "bad request"}, 400)
-        get_session().add_turn(CoreUtterance(**u.model_dump()))
+        get_session().add_turn(CoreUtterance(**{**u.model_dump(), "uid": glass_uid(u.uid)}))
         return _json({"ok": True})
 
     @sub.post("/reset")

@@ -17,6 +17,7 @@ from workers import DurableObject, Response, WorkerEntrypoint
 
 from sidekick.access import AccessError, b64url, verify_access_jwt
 from sidekick.glass import CORS_HEADERS, DEFAULT_KEYS_PER_HOUR, PREFIX, KeyLimiter, STTKeyError, glass_view, read_stt_key, stt_key_request, token_ok
+from sidekick.glass_llm import glass_uid, with_glass
 from sidekick.images import MAX_BYTES, UA, _OgParser
 from sidekick.llm import AnthropicLLM
 from sidekick.metrics import to_datapoint
@@ -240,6 +241,8 @@ class UserSession(DurableObject):
         if self.session is None:
             e = self.env
             llm = AnthropicLLM("claude-haiku-5-5", "web_search_20250305", "disabled", "disabled", api_key=str(e.ANTHROPIC_API_KEY))
+            if getattr(e, "GLASS_TOKEN", None):  # グラスから来た発話にだけ、グラス用の基準を使う
+                llm = with_glass(llm)
             cfg = SessionConfig(
                 max_runs_per_min=int(str(getattr(e, "MAX_RUNS_PER_MIN", "20") or 20)),
                 max_searches_per_hour=int(str(getattr(e, "MAX_SEARCHES_PER_HOUR", "150") or 150)),
@@ -318,7 +321,7 @@ class UserSession(DurableObject):
                     raise ValueError
             except Exception:
                 return json_response({"error": "bad request"}, 400)
-            s.add_turn(Utterance(text=text, speaker=speaker, heard_ms=heard, uid=uid, provisional=bool(b.get("provisional"))))
+            s.add_turn(Utterance(text=text, speaker=speaker, heard_ms=heard, uid=glass_uid(uid) if glass else uid, provisional=bool(b.get("provisional"))))
             return json_response({"ok": True})
         if path == "/api/reset" and request.method == "POST":
             s.reset()
