@@ -22,3 +22,6 @@ node_modules/
 
 # 個人の実験ノート(手元のみ。experiments/README.md を参照)
 experiments/NOTEBOOK.md
+
+# グラス用アプリの自分の設定(サーバーの URL)
+glass/config.json
