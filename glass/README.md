@@ -1,10 +1,11 @@
 # グラス用アプリ
 
-Sidekick を Even G2 と Rokid Glasses で使うための部品。いまあるのは、2機種で共通の部品と、それをブラウザで確かめる画面。機種別の接続部分(`even/`、`rokid/`)は、まだない。
+Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共通の部品、それをブラウザで確かめる画面、機種別の接続部分からなる。
 
 | 場所 | 中身 |
 |---|---|
 | `common/` | 共通部品(素の JS、依存なし)。入口は `sidekick.js` の `createSidekick` |
+| `rokid/` | Rokid Glasses 用の AIUI アプリ。[動かし方と、実機で確かめること](rokid/README.md) |
 | `demo/` | デモ動画の撮影。台本の会話を再生し、グラスの画面の変化を MP4 と GIF にする |
 | `check/` | 確認画面。マイク、録音、文字のどれかを入れて、カードが出るまでを見る |
 | `test/` | 共通部品のテスト。`npm test`(費用なし) |
@@ -86,11 +87,11 @@ app.resume();            // アプリが裏から戻ったとき
 
 | つなぐもの | Even G2 | Rokid(AIUI) |
 |---|---|---|
-| マイク → `sendAudio`(PCM 16 kHz・16 bit・モノラル) | `audioControl` の音声 | メディア API の音声 |
-| `onFrame` → 描画(行分けは済んでいる) | テキストのコンテナ。状態の行だけ `textColor` で暗くする | `text`。状態の行だけ不透明度を下げる |
+| マイク → `sendAudio`(PCM 16 kHz・16 bit・モノラル) | `audioControl` の音声 | `getUserMedia` と `MediaRecorder`。WAV で届くので、変換する(`rokid/app/lib/`) |
+| `onFrame` → 描画(行分けは済んでいる) | テキストのコンテナ。状態の行だけ `textColor` で暗くする | `text`。状態の行だけ不透明度を下げる(`rokid/app/pages/index/index.ink`) |
 | 操作 → `newConversation` | タップ、長押しなど | タップ、スワイプ |
-| トークンの保存 | `bridge.setLocalStorage` | 未決 |
-| `platform.openEvents` | 既定のまま(要確認) | `wx.createEventSource` で同じ形の関数を書く見込み。標準の `EventSource` はヘッダーを付けられない |
+| トークンの保存 | `bridge.setLocalStorage` | アプリを開くときの引数で渡し、`localStorage` に保存する |
+| `platform.openEvents` | 既定のまま(要確認) | 既定の `openFetchEvents` に、打ち切りの時間を延ばす設定を渡す |
 | 復帰 → `resume` | 裏から戻ったとき | 画面が再び点いたとき |
 
 ## 画面の割り付け
@@ -99,9 +100,9 @@ app.resume();            // アプリが裏から戻ったとき
 
 | | Even G2 | Rokid(AIUI) |
 |---|---|---|
-| 画面 | 576×288 | 448×352 |
+| 画面 | 576×288 | 480×352 |
 | 文字の大きさ | 全角20px、行の高さ27px。ファームウェアで固定 | 18px を仮の値とする。CSS で変えられる(公式の本文は15px) |
-| 1行 | 全角28字 | 全角23字 |
+| 1行 | 全角28字 | 全角25字 |
 | 行数 | カード9行 + 状態1行 | カード12行 + 状態1行 |
 
 G2 では文字の大きさも太さも変えられないので、見出しを別の行にせず、「・見出し：本文」と続けて書く。2行目からは1字下げる。カードの区切りは「・」で分かるので、空行は入れない。Rokid の文字の大きさは、確認画面で 15・18・20px を切り替えて比べられる。
