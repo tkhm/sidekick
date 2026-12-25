@@ -1,6 +1,7 @@
 [project]
 name = "sidekick-worker"
 version = "0.1.0"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["anthropic==2.14.0"]  # 固定する(httpx2 の挙動に依存する。entry.py の patch を参照)
 

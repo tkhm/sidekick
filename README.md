@@ -50,3 +50,7 @@ uv run sidekick          # http://127.0.0.1:8000
 ## 主な設定(環境変数)
 
 `SIDEKICK_MODEL`、`SIDEKICK_TRIAGE_THINKING`、`SIDEKICK_RESEARCH_THINKING`、`SIDEKICK_MIN_NEW_CHARS`、`SIDEKICK_MIN_GAP_SEC`、`SIDEKICK_MIN_UPDATE_GAP_SEC`、`SIDEKICK_NEW_CONVERSATION_MIN`。既定と理由は ADR を参照。
+
+## ライセンス
+
+MIT License([LICENSE](LICENSE))。使っているライブラリと外部サービスには、それぞれのライセンスと規約が適用される。
