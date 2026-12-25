@@ -1,6 +1,6 @@
 # Sidekick の Cloudflare Worker(ホスト版)
 
-ローカル版(FastAPI)と、同じ共通ロジック(`src/sidekick/session.py` など)を使う、薄い入口。設計の理由は `docs/research/` と `docs/architecture.html`。
+ローカル版(FastAPI)と、同じ共通ロジック(`src/sidekick/session.py` など)を使う、薄い入口。設計の理由は `docs/research/` と `docs/architecture.md`。
 
 - Worker: Cloudflare Access の JWT を検証 → 利用者の仮名ID の Durable Object へ。画面(静的ファイル)もここを通す。
 - Durable Object `UserSession`: 利用者ごとに1つ。共通ロジックの `Session` を、**厳格モード固定**で持つ。SSE(15秒ごとの ping)で配信。

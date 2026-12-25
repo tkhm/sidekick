@@ -1,6 +1,6 @@
 # experiments/
 
-実験用のスクリプトと評価データ。**設計の正本ではない**(設計判断とその理由は `docs/architecture.html` の ADR)。
+実験用のスクリプトと評価データ。**設計の正本ではない**(設計判断とその理由は `docs/architecture.md` の ADR)。
 
 | パス | 内容 |
 |---|---|

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" aria-label="発話を受けてからカードと画像が表示されるまでの、ブラウザ、サーバー、LLM層、Claude API、画像取得のやり取りの順序図">
+  <style>
+    svg { --bg:#f3f6f7; --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; --warn:#a85d00; color:var(--fg); font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --bg:#0f171c; --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; --warn:#e0a24a; } }
+    .zone { fill: none; stroke: var(--line); stroke-width: 1.4; }
+    .node { fill: var(--panel); stroke: var(--fg); stroke-width: 1.4; }
+    .node.hot { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1.8; }
+    .node.plan { stroke-dasharray: 5 4; stroke: var(--mut); }
+    .t { fill: var(--fg); font-size: 13px; font-weight: 500; } .s { fill: var(--mut); font-size: 11px; }
+    .zt { fill: var(--mut); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+    .lbl { fill: var(--fg); font-size: 11.5px; } .lbl.hot { fill: var(--acc); font-weight: 700; }
+    .ar { fill: none; stroke: var(--fg); stroke-width: 1.4; } .ar.hot { stroke: var(--acc); stroke-width: 2; }
+    .ar.back { stroke-dasharray: 5 4; } .ar.dbg { stroke-dasharray: 2 5; opacity: .7; } .lbl.dbg { fill: var(--mut); }
+    .life { stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 3 5; }
+    .note { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1; }
+    .sep { stroke: var(--line); stroke-width: 1; }
+    .bar { fill: var(--panel); stroke: var(--fg); stroke-width: 1.3; } .bar.hot { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1.6; }
+    .bar.old { fill: var(--bg); stroke: var(--mut); stroke-dasharray: 4 3; }
+    .grid { stroke: var(--line); stroke-width: 1; }
+    .mark { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 4 3; } .warn { fill: var(--warn); font-size: 12px; font-weight: 700; }
+  </style>
+  <rect width="900" height="500" rx="12" fill="var(--panel)"/>
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <marker id="a2h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--acc)"/></marker></defs>
+  <g>
+    <line class="life" x1="110" y1="58" x2="110" y2="488"/><line class="life" x1="300" y1="58" x2="300" y2="488"/><line class="life" x1="490" y1="58" x2="490" y2="488"/>
+    <line class="life" x1="680" y1="58" x2="680" y2="488"/><line class="life" x1="830" y1="58" x2="830" y2="488"/>
+    <rect class="node" x="40" y="12" width="140" height="44" rx="8"/><text class="t" x="110" y="31" text-anchor="middle">ブラウザ</text><text class="s" x="110" y="47" text-anchor="middle">voice.js</text>
+    <rect class="node" x="230" y="12" width="140" height="44" rx="8"/><text class="t" x="300" y="31" text-anchor="middle">サーバー</text><text class="s" x="300" y="47" text-anchor="middle">API / Session</text>
+    <rect class="node hot" x="420" y="12" width="140" height="44" rx="8"/><text class="t" x="490" y="31" text-anchor="middle">LLM層</text><text class="s" x="490" y="47" text-anchor="middle">llm.py</text>
+    <rect class="node hot" x="610" y="12" width="140" height="44" rx="8"/><text class="t" x="680" y="31" text-anchor="middle">Claude API</text><text class="s" x="680" y="47" text-anchor="middle">+ Web検索</text>
+    <rect class="node" x="776" y="12" width="108" height="44" rx="8"/><text class="t" x="830" y="31" text-anchor="middle">画像取得</text><text class="s" x="830" y="47" text-anchor="middle">images.py</text>
+  </g>
+  <line class="sep" x1="4" y1="168" x2="896" y2="168"/><line class="sep" x1="4" y1="346" x2="896" y2="346"/><line class="sep" x1="4" y1="386" x2="896" y2="386"/>
+  <text class="s" x="6" y="88">① 受付</text><text class="s" x="6" y="186">② 判断と検索</text><text class="s" x="6" y="364">③ 表示</text><text class="s" x="6" y="404">④ 画像を後付け</text>
+  <path class="ar" d="M110,96 H300" marker-end="url(#a2)"/><text class="lbl" x="205" y="89" text-anchor="middle">POST 発話</text>
+  <path class="ar back" d="M300,128 H110" marker-end="url(#a2)"/><text class="lbl" x="205" y="121" text-anchor="middle">SSE: 考え中</text>
+  <rect class="note" x="204" y="136" width="192" height="24" rx="5"/><text class="lbl" x="300" y="152" text-anchor="middle">24字たまる、または確定で起動</text>
+  <path class="ar hot" d="M300,208 H490" marker-end="url(#a2h)"/><text class="lbl hot" x="395" y="201" text-anchor="middle">判定(検索なし)</text>
+  <rect class="note" x="204" y="214" width="192" height="24" rx="5"/><text class="lbl" x="300" y="230" text-anchor="middle">重複除去(コード)→ 調査へ</text>
+  <path class="ar hot" d="M490,244 H680" marker-end="url(#a2h)"/><text class="lbl hot" x="585" y="237" text-anchor="middle">調査(検索を強制)</text>
+  <rect class="note" x="598" y="256" width="164" height="24" rx="5"/><text class="lbl" x="680" y="272" text-anchor="middle">検索して JSON で返答</text>
+  <path class="ar hot back" d="M680,308 H490" marker-end="url(#a2h)"/><text class="lbl hot" x="585" y="301" text-anchor="middle">JSON (カード案)</text>
+  <path class="ar back" d="M490,334 H300" marker-end="url(#a2)"/><text class="lbl" x="395" y="327" text-anchor="middle">Analysis</text>
+  <path class="ar back" d="M300,368 H110" marker-end="url(#a2)"/><text class="lbl" x="205" y="361" text-anchor="middle">SSE: 場面を追加</text>
+  <path class="ar" d="M300,422 H830" marker-end="url(#a2)"/><text class="lbl" x="755" y="415" text-anchor="middle">カードURL</text>
+  <path class="ar back" d="M830,452 H300" marker-end="url(#a2)"/><text class="lbl" x="755" y="445" text-anchor="middle">og:image URL</text>
+  <path class="ar back" d="M300,480 H110" marker-end="url(#a2)"/><text class="lbl" x="205" y="473" text-anchor="middle">SSE: 画像を追加</text>
+</svg>

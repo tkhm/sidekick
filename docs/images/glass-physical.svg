@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 728" role="img" aria-label="本番では、手元で起動する2つがどちらもなくなる">
+  <style>
+    svg { --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; } }
+    .bg { fill:var(--panel); } .zone { fill:none; stroke:var(--line); stroke-width:1.4; }
+    .node { fill:var(--panel); stroke:var(--fg); stroke-width:1.3; } .hot { fill:var(--acc-bg); stroke:var(--acc); stroke-width:1.8; }
+    .h { fill:var(--fg); font-size:15px; font-weight:600; } .t { fill:var(--fg); font-size:13px; font-weight:600; }
+    .s { fill:var(--mut); font-size:11.5px; } .z { fill:var(--mut); font-size:11.5px; font-weight:600; } .l { fill:var(--fg); font-size:11.5px; }
+    .ar { fill:none; stroke:var(--fg); stroke-width:1.3; } .dash { stroke-dasharray:5 4; } .life { stroke:var(--line); stroke-width:1.3; stroke-dasharray:3 5; } .sep { stroke:var(--line); }
+    .m { text-anchor:middle; } .e { text-anchor:end; } .tip { fill:var(--fg); }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="tip" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="760" height="728" rx="12"/>
+  <text class="h" x="24" y="32">本番では、手元で起動する2つがどちらもなくなる</text>
+  <text class="z m" x="112" y="60">アプリの届け元</text>
+  <text class="z m" x="382" y="60">アプリとグラス</text>
+  <text class="z m" x="650" y="60">サーバー</text>
+  <line class="sep" x1="24" y1="70" x2="736" y2="70"/>
+  <text class="t" x="24" y="94">① ブラウザの試作</text>
+  <rect class="node" x="24" y="106" width="176" height="72" rx="8"/>
+  <text class="t m" x="112" y="129.5">Raspberry Pi</text>
+  <text class="s m" x="112" y="147.5">127.0.0.1:5173</text>
+  <text class="s m" x="112" y="164.5">確認画面を渡すだけ</text>
+  <rect class="node" x="264" y="106" width="236" height="72" rx="8"/>
+  <text class="t m" x="382" y="129.5">Raspberry Pi のブラウザ</text>
+  <text class="s m" x="382" y="147.5">確認画面がアプリを動かし、</text>
+  <text class="s m" x="382" y="164.5">グラスの画面も枠の中に描く</text>
+  <rect class="node" x="564" y="106" width="172" height="72" rx="8"/>
+  <text class="t m" x="650" y="129.5">Raspberry Pi</text>
+  <text class="s m" x="650" y="147.5">127.0.0.1:8000</text>
+  <text class="s m" x="650" y="164.5">Sidekick 本体（FastAPI）</text>
+  <path class="ar dash" d="M200 142H262" marker-end="url(#a)"/>
+  <path class="ar" d="M500 142H562" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="s m" x="232" y="135">HTTP</text>
+  <text class="s m" x="532" y="135">HTTP</text>
+  <text class="t" x="24" y="216">② シミュレーター（Even G2 の場合）</text>
+  <rect class="node" x="24" y="228" width="176" height="72" rx="8"/>
+  <text class="t m" x="112" y="251.5">Raspberry Pi</text>
+  <text class="s m" x="112" y="269.5">127.0.0.1:5173</text>
+  <text class="s m" x="112" y="286.5">渡すのは G2 用アプリ</text>
+  <rect class="node hot" x="264" y="228" width="236" height="72" rx="8"/>
+  <text class="t m" x="382" y="251.5">Even Hub シミュレーター</text>
+  <text class="s m" x="382" y="269.5">Raspberry Pi で起動する</text>
+  <text class="s m" x="382" y="286.5">グラスの画面と操作をまねる</text>
+  <rect class="node" x="564" y="228" width="172" height="72" rx="8"/>
+  <text class="t m" x="650" y="251.5">Raspberry Pi</text>
+  <text class="s m" x="650" y="269.5">127.0.0.1:8000</text>
+  <text class="s m" x="650" y="286.5">Sidekick 本体（①と同じ）</text>
+  <path class="ar dash" d="M200 264H262" marker-end="url(#a)"/>
+  <path class="ar" d="M500 264H562" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="s m" x="232" y="257">HTTP</text>
+  <text class="s m" x="532" y="257">HTTP</text>
+  <text class="t" x="24" y="338">③ 本番（Even G2）</text>
+  <rect class="node hot" x="24" y="350" width="176" height="72" rx="8"/>
+  <text class="t m" x="112" y="373.5">Even Hub</text>
+  <text class="s m" x="112" y="391.5">自分用ビルドを置く</text>
+  <text class="s m" x="112" y="408.5">導入と更新のときだけ</text>
+  <rect class="node hot" x="264" y="350" width="236" height="72" rx="8"/>
+  <text class="t m" x="382" y="373.5">iPhone</text>
+  <text class="s m" x="382" y="391.5">Even Realities アプリの中で</text>
+  <text class="s m" x="382" y="408.5">グラス用アプリが動く</text>
+  <rect class="node hot" x="564" y="350" width="172" height="72" rx="8"/>
+  <text class="t m" x="650" y="373.5">Cloudflare Worker</text>
+  <text class="s m" x="650" y="391.5">Web 版と同居</text>
+  <text class="s m" x="650" y="408.5">*.workers.dev:443</text>
+  <path class="ar dash" d="M200 386H262" marker-end="url(#a)"/>
+  <path class="ar" d="M500 386H562" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="s m" x="532" y="379">HTTPS</text>
+  <text class="t" x="24" y="544">④ 本番（Rokid・AIUI）</text>
+  <rect class="node hot" x="24" y="556" width="176" height="72" rx="8"/>
+  <text class="t m" x="112" y="579.5">AIUI Studio</text>
+  <text class="s m" x="112" y="597.5">パッケージを置く</text>
+  <text class="s m" x="112" y="614.5">スマホ経由で入れる</text>
+  <rect class="node hot" x="264" y="556" width="236" height="72" rx="8"/>
+  <text class="t m" x="382" y="579.5">Rokid Glasses</text>
+  <text class="s m" x="382" y="597.5">グラスの中でアプリが動く</text>
+  <text class="s m" x="382" y="614.5">スマホは通信を中継する</text>
+  <rect class="node" x="564" y="556" width="172" height="72" rx="8"/>
+  <text class="t m" x="650" y="588.0">Cloudflare Worker</text>
+  <text class="s m" x="650" y="606.0">③と同じもの</text>
+  <path class="ar dash" d="M200 592H262" marker-end="url(#a)"/>
+  <path class="ar" d="M500 592H562" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="s m" x="532" y="585">HTTPS</text>
+  <path class="ar" d="M382 422V452" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="l" x="394" y="441">BLE</text>
+  <rect class="node hot" x="264" y="454" width="236" height="52" rx="8"/>
+  <text class="t m" x="382" y="476.0">Even G2</text>
+  <text class="s m" x="382" y="494.0">マイク、表示、操作</text>
+  <text class="s" x="24" y="660">破線 = アプリを渡す / 実線 = 会話中の文字と状態 / 色つき = すぐ上の段から替わるもの</text>
+  <text class="s" x="24" y="682">どの段でも、音声はアプリから Soniox に直接届き、判定と検索はサーバーから Claude API に頼む</text>
+  <text class="s" x="24" y="704">①と②は Raspberry Pi 1台で完結する。画面とマイクも Pi につなぐ</text>
+</svg>

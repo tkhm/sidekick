@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img" aria-label="グラスからの文字は Web 版と同じ受付に入り、同じ状態が返る">
+  <style>
+    svg { --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; } }
+    .bg { fill:var(--panel); } .zone { fill:none; stroke:var(--line); stroke-width:1.4; }
+    .node { fill:var(--panel); stroke:var(--fg); stroke-width:1.3; } .hot { fill:var(--acc-bg); stroke:var(--acc); stroke-width:1.8; }
+    .h { fill:var(--fg); font-size:15px; font-weight:600; } .t { fill:var(--fg); font-size:13px; font-weight:600; }
+    .s { fill:var(--mut); font-size:11.5px; } .z { fill:var(--mut); font-size:11.5px; font-weight:600; } .l { fill:var(--fg); font-size:11.5px; }
+    .ar { fill:none; stroke:var(--fg); stroke-width:1.3; } .dash { stroke-dasharray:5 4; } .life { stroke:var(--line); stroke-width:1.3; stroke-dasharray:3 5; } .sep { stroke:var(--line); }
+    .m { text-anchor:middle; } .e { text-anchor:end; } .tip { fill:var(--fg); }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="tip" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="760" height="490" rx="12"/>
+  <text class="h" x="24" y="32">グラスからの文字は Web 版と同じ受付に入り、同じ状態が返る</text>
+  <line class="life" x1="110" y1="96" x2="110" y2="450"/>
+  <rect class="node" x="46" y="52" width="128" height="44" rx="8"/>
+  <text class="t m" x="110" y="70.0">グラス</text>
+  <text class="s m" x="110" y="88.0">マイク・表示</text>
+  <line class="life" x1="250" y1="96" x2="250" y2="450"/>
+  <rect class="node hot" x="186" y="52" width="128" height="44" rx="8"/>
+  <text class="t m" x="250" y="70.0">グラス用アプリ</text>
+  <text class="s m" x="250" y="88.0">新規</text>
+  <line class="life" x1="390" y1="96" x2="390" y2="450"/>
+  <rect class="node" x="326" y="52" width="128" height="44" rx="8"/>
+  <text class="t m" x="390" y="70.0">STT 事業者</text>
+  <text class="s m" x="390" y="88.0">既定は Soniox</text>
+  <line class="life" x1="530" y1="96" x2="530" y2="450"/>
+  <rect class="node hot" x="466" y="52" width="128" height="44" rx="8"/>
+  <text class="t m" x="530" y="70.0">グラス用の入口</text>
+  <text class="s m" x="530" y="88.0">新規</text>
+  <line class="life" x1="670" y1="96" x2="670" y2="450"/>
+  <rect class="node" x="606" y="52" width="128" height="44" rx="8"/>
+  <text class="t m" x="670" y="70.0">Session</text>
+  <text class="s m" x="670" y="88.0">既存</text>
+  <line class="sep" x1="4" y1="186" x2="756" y2="186"/>
+  <line class="sep" x1="4" y1="318" x2="756" y2="318"/>
+  <line class="sep" x1="4" y1="366" x2="756" y2="366"/>
+  <text class="z" x="8" y="126">① 開始</text>
+  <text class="z" x="8" y="210">② 聞き取り</text>
+  <text class="z" x="8" y="346">③ 判断</text>
+  <text class="z" x="8" y="390">④ 表示</text>
+  <path class="ar" d="M250 122H528" marker-end="url(#a)"/>
+  <text class="l" x="258" y="116">一時キーを要求</text>
+  <path class="ar" d="M530 146H392" marker-end="url(#a)"/>
+  <text class="l m" x="460" y="140">発行を依頼</text>
+  <path class="ar dash" d="M530 170H252" marker-end="url(#a)"/>
+  <text class="l e" x="522" y="164">一時キー</text>
+  <path class="ar" d="M110 206H248" marker-end="url(#a)"/>
+  <text class="l m" x="180" y="200">音声</text>
+  <path class="ar" d="M250 230H388" marker-end="url(#a)"/>
+  <text class="l m" x="320" y="224">音声</text>
+  <path class="ar dash" d="M390 254H252" marker-end="url(#a)"/>
+  <text class="l m" x="320" y="248">途中と確定の文字</text>
+  <path class="ar" d="M250 278H528" marker-end="url(#a)"/>
+  <text class="l" x="258" y="272">文字を送る</text>
+  <path class="ar" d="M530 302H668" marker-end="url(#a)"/>
+  <text class="l m" x="600" y="296">文字を渡す</text>
+  <path class="ar dash" d="M670 386H532" marker-end="url(#a)"/>
+  <text class="l m" x="600" y="380">状態</text>
+  <path class="ar dash" d="M530 410H252" marker-end="url(#a)"/>
+  <text class="l e" x="522" y="404">状態</text>
+  <path class="ar dash" d="M250 434H112" marker-end="url(#a)"/>
+  <text class="l m" x="180" y="428">カードを描く</text>
+  <rect class="node" x="586" y="330" width="154" height="24" rx="5"/>
+  <text class="l m" x="663" y="346">グラス用の基準で判断</text>
+  <text class="s" x="24" y="474">実線 = 要求・送信 / 破線 = 応答・表示 / 色つき = グラス版で新しく作る部品</text>
+</svg>
