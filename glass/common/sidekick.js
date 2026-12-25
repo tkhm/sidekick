@@ -5,18 +5,22 @@
 //   app.stop();   app.newConversation();   app.resume();  裏から戻ったとき   app.close();
 //
 // onFrame には、画面1枚分が { lines: [{ role: "body" | "status", text }], notice } で届く。
+// stateText({ connecting, listening, stopped } の文)を渡すと、状態の行に聞き取りの状態も出す。
+// 止まっているときと接続中は調べている語や話題より優先し、聞き取り中は、ほかに出すものがないときだけ出す。
 import { createApi } from "./api.js";
 import { buildDisplay, errorText } from "./display.js";
 import { layoutCards, statusLine } from "./layout.js";
 import { createStt } from "./stt.js";
 
-export function createSidekick({ config, token, screen, onFrame, onInterim, onUtterance, onListening, platform = {} }) {
+export function createSidekick({ config, token, screen, onFrame, onInterim, onUtterance, onListening, stateText = {}, platform = {} }) {
   const api = createApi({ serverUrl: config.serverUrl, sttProvider: config.sttProvider, token, ...platform });
-  let view = null, linkLost = false, apiError = "", sttError = "";
+  let view = null, linkLost = false, apiError = "", sttError = "", deviceError = "", listening = "stopped";
 
   function render() {
-    const d = buildDisplay(view, { linkLost, error: apiError || sttError });
-    onFrame({ lines: [...layoutCards(d.cards, screen), { role: "status", text: statusLine(d.status, screen) }], notice: d.notice });
+    const d = buildDisplay(view, { linkLost, error: apiError || sttError || deviceError });
+    const state = stateText[listening] ?? "";
+    const status = d.notice || (listening !== "listening" && state) || d.status || state;
+    onFrame({ lines: [...layoutCards(d.cards, screen), { role: "status", text: statusLine(status, screen) }], notice: d.notice });
   }
 
   const stt = createStt({
@@ -34,8 +38,11 @@ export function createSidekick({ config, token, screen, onFrame, onInterim, onUt
       });
     },
     onState(state) {
-      if (state === "listening" && sttError) { sttError = ""; render(); }
+      const changed = listening !== state || (state === "listening" && sttError);
+      listening = state;
+      if (state === "listening") sttError = "";
       onListening?.(state);
+      if (changed) render();
     },
     onError({ code, fatal }) {
       if (!fatal && code === "stt_closed") return; // すぐつなぎ直す。続くときは、つながらない側のエラーが出る
@@ -57,6 +64,8 @@ export function createSidekick({ config, token, screen, onFrame, onInterim, onUt
     sendText: (text) => api.sendUtterance(text),
     newConversation: api.newConversation,
     setScreen(next) { screen = next; render(); },
+    /** マイクなど、機種側の異常を状態の行に出す。空の文字列で消す。 */
+    setDeviceError(text) { if (deviceError !== text) { deviceError = text; render(); } },
     resume() { events.reconnect(); stt.reconnect(); },
     async close() { await stt.stop(); events.close(); },
   };
