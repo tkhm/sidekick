@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グラス共通部品の確認</title>
+<style>
+  body { font: 15px/1.6 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 1080px; color: #1c1f1d; background: #f6f7f6; }
+  h1 { font-size: 18px; } h2 { font-size: 14px; margin: 20px 0 6px; }
+  form, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 8px 0; }
+  label { display: grid; font-size: 12px; } input { font: inherit; padding: 4px 6px; min-width: 0; }
+  button { font: inherit; padding: 4px 12px; } #text { flex: 1; }
+  #lens { display: block; background: #000; max-width: 100%; }
+  #lens .body { fill: #40ff5e; } #lens .status { fill: #40ff5e; opacity: .4; }
+  fieldset { border: 0; padding: 0; margin: 20px 0 6px; display: flex; gap: 16px; align-items: center; } fieldset label { display: flex; gap: 4px; font-size: 15px; } fieldset [hidden] { display: none; }
+  #note { font-size: 13px; color: #556; margin: 6px 0; }
+  #interim { color: #667; min-height: 1.6em; } #log { margin: 0; padding-left: 1.2em; } #log .p { color: #889; }
+</style>
+<h1>グラス共通部品の確認</h1>
+<form id="connect">
+  <label>サーバーの URL <input id="server" size="30" required></label>
+  <label>グラス用トークン <input id="token" type="password" size="30" autocomplete="off" required></label>
+  <button>接続</button> <span id="link">未接続</span>
+</form>
+<div class="row">
+  <button id="mic" disabled>マイクで聞く</button>
+  <label>録音を実時間で流す <input id="file" type="file" accept="audio/*" disabled></label>
+  <button id="stop" disabled>止める</button>
+  <button id="reset" disabled>新しい会話</button>
+  <span id="state"></span>
+</div>
+<form id="typed"><input id="text" placeholder="文字で送る(音声認識を使わずに確かめる)" disabled> <button disabled>送信</button></form>
+
+<fieldset id="device">
+  <label><input type="radio" name="device" value="even" checked> Even G2</label>
+  <label><input type="radio" name="device" value="rokid"> Rokid</label>
+  <label id="size">文字の大きさ <select><option value="15">15px(公式の本文)</option><option value="18" selected>18px</option><option value="20">20px</option></select></label>
+  <span id="fixed">文字の大きさは 20px で固定(変えられない)</span>
+</fieldset>
+<svg id="lens" role="img" aria-label="グラスの画面"></svg>
+<p id="note">行の折り返しと量は、グラスと同じ寸法で計算している。見た目の大きさは同じではない。</p>
+<h2>聞き取り(灰色は暫定)</h2>
+<div id="interim"></div>
+<ol id="log"></ol>
+<h2>音声を流し始めてからの時間</h2>
+<div id="timing">未計測</div>
+<script type="module" src="./check.js"></script>
+</html>

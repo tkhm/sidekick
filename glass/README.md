@@ -1,0 +1,97 @@
+# グラス用アプリ
+
+Sidekick を Even G2 と Rokid Glasses で使うための部品。いまあるのは、2機種で共通の部品と、それをブラウザで確かめる画面。機種別の接続部分(`even/`、`rokid/`)は、まだない。
+
+| 場所 | 中身 |
+|---|---|
+| `common/` | 共通部品(素の JS、依存なし)。入口は `sidekick.js` の `createSidekick` |
+| `check/` | 確認画面。マイク、録音、文字のどれかを入れて、カードが出るまでを見る |
+| `test/` | 共通部品のテスト。`npm test`(費用なし) |
+| `../src/sidekick/glass.py` | サーバーの入口の共通部分。ローカル版は `glass_app.py`、Worker 版は `worker/src/entry.py` がつなぐ |
+
+音声は、アプリから STT 事業者(Soniox)に直接届く。Sidekick のサーバーに届くのは文字だけ。
+
+## ブラウザで動かす
+
+1. リポジトリの `.env` に足す。`GLASS_TOKEN` がなければ、グラス用の入口は開かない。
+   ```
+   GLASS_TOKEN=(24文字以上の乱数。openssl rand -hex 24 など)
+   SONIOX_API_KEY=(Soniox のキー。文字で送るだけなら、なくてよい)
+   ```
+2. サーバーと確認画面を、別々に起動する。
+   ```
+   uv run sidekick
+   python3 -m http.server 5173 -d glass --bind 127.0.0.1
+   ```
+3. `http://localhost:5173/check/` を開き、トークンを入れて接続する。
+
+Even G2 と Rokid のどちらの画面で見るかは、画面の上で切り替える。`ANTHROPIC_API_KEY` がなければモックで動き、「スタール」を含む文にだけ、決まったカードを返す。サーバーの URL を変えるときは、`config.example.json` を `config.json` に写して書く(Git に入らない)。録音した会話は、リポジトリの管理外に置く。
+
+ローカル版のトークンが守るのは、グラス用のパスだけ。Web 版のパスには認証がないので、ローカル版を外に公開しない。
+
+## Worker で使う
+
+`worker/README.md` の手順で Web 版を立てたあとに足す。
+
+| 名前 | 種類 | 内容 |
+|---|---|---|
+| `GLASS_TOKEN` | シークレット、必須 | グラス用トークン。24文字以上 |
+| `SONIOX_API_KEY` | シークレット、必須 | Soniox のキー。事業者の管理画面で、利用上限を付ける |
+| `GLASS_USER` | シークレット | Access でログインするメール。入れると Web 版と同じ会話になり、Web 版の画面で見返せる。なければ、別の会話になる |
+| `MAX_STT_KEYS_PER_HOUR` | 変数 | 一時キーの発行回数の上限。既定は30。数はメモリにだけ持ち、DO が休止すると戻る |
+
+Access では、`/glass/api/*` だけを対象から外す(パスを指定したアプリケーションを足し、ポリシーを Bypass にする)。ほかのパスが、ログイン画面に転送されたままであることを確かめる。
+
+## 入口の仕様
+
+すべて `Authorization: Bearer <GLASS_TOKEN>` が要る。
+
+| パス | 動作 |
+|---|---|
+| `POST /glass/api/utterance` | 発話を渡す。形は Web 版の `/api/utterance` と同じ |
+| `GET /glass/api/events` | 表示に要る項目だけの状態を、SSE で配信する |
+| `POST /glass/api/reset` | 新しい会話にする |
+| `POST /glass/api/stt-key` | `{"provider": "soniox"}` を渡すと、1回だけ使える一時キーを返す |
+
+## 機種の接続部分で書くこと
+
+```js
+const app = createSidekick({ config, token, screen: SCREENS.even, onFrame, platform });
+app.start();             // 聞き取りを始める。マイクの音声は app.sendAudio(pcm) に渡す
+app.stop();
+app.newConversation();
+app.resume();            // アプリが裏から戻ったとき
+```
+
+| つなぐもの | Even G2 | Rokid(AIUI) |
+|---|---|---|
+| マイク → `sendAudio`(PCM 16 kHz・16 bit・モノラル) | `audioControl` の音声 | メディア API の音声 |
+| `onFrame` → 描画(行分けは済んでいる) | テキストのコンテナ。状態の行だけ `textColor` で暗くする | `text`。状態の行だけ不透明度を下げる |
+| 操作 → `newConversation` | タップ、長押しなど | タップ、スワイプ |
+| トークンの保存 | `bridge.setLocalStorage` | 未決 |
+| `platform.openEvents` | 既定のまま(要確認) | `wx.createEventSource` で同じ形の関数を書く見込み。標準の `EventSource` はヘッダーを付けられない |
+| 復帰 → `resume` | 裏から戻ったとき | 画面が再び点いたとき |
+
+## 画面の割り付け
+
+1画面に、カードを新しい順に3件まで出す。会話中にめくる操作はさせず、全文が入らない古いカードは出さない(`layout.js`)。両機種で3件が入るのは、見出し15字なら本文65字まで、見出し20字なら本文58字まで。
+
+| | Even G2 | Rokid(AIUI) |
+|---|---|---|
+| 画面 | 576×288 | 448×352 |
+| 文字の大きさ | 全角20px、行の高さ27px。ファームウェアで固定 | 18px を仮の値とする。CSS で変えられる(公式の本文は15px) |
+| 1行 | 全角28字 | 全角23字 |
+| 行数 | カード9行 + 状態1行 | カード12行 + 状態1行 |
+
+G2 では文字の大きさも太さも変えられないので、見出しを別の行にせず、「・見出し：本文」と続けて書く。2行目からは1字下げる。カードの区切りは「・」で分かるので、空行は入れない。Rokid の文字の大きさは、確認画面で 15・18・20px を切り替えて比べられる。
+
+## 実機が届いたら見る箇所
+
+| 確かめること | だめなときに直す箇所 |
+|---|---|
+| 文字の大きさと行数が、横目で読めるか。行の右端が欠けたり、余分に折り返したりしないか | `layout.js` の `SCREENS`(幅、行数、文字の大きさ)。Rokid の半角の幅は見積もりなので、先に見る |
+| 状態の配信(SSE)が続くか | `platform.openEvents`。逐次受信できなければ、サーバーに WebSocket の入口を足す |
+| STT の WebSocket がつながるか(Rokid はスマホの回線) | `platform.WebSocket`。つながらなければ、Rokid は代替案(Android アプリ) |
+| スマホをロックしたまま、短い会話(仮に5分)の間続くか。止まっても、1操作で再開できるか | 復帰の処理(`resume`)。どちらもできなければ、使い方か構成を見直す |
+| 発話の切れ目と、暫定の文字の間隔が合うか | `soniox.js` の開始メッセージ、`utterance.js` の先頭の定数 |
+| グラスのマイクの音で、認識の精度が足りるか | `soniox.js` の設定。足りなければ、事業者を足す(`stt.js` の `PROVIDERS` と `glass.py`) |
