@@ -90,6 +90,11 @@ export function createStt({
       if (mine !== gen) return;
       for (const ev of p.parse(e.data)) {
         if (ev.type === "error") return finished ? finished() : fail(ev.code, ev.fatal);
+        if (ev.type === "expired") { // つながるまでの音声は、ためておいて送る
+          if (finished) return finished();
+          drop();
+          return void connect();
+        }
         delay = RECONNECT_MIN_MS; // 結果が届いたので、次に切れたときは、すぐつなぎ直す
         if (ev.type === "text") builder.update(ev.final, ev.interim);
         else if (ev.type === "end") builder.end();
