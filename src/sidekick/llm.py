@@ -241,6 +241,12 @@ class MockLLM:
 
 
 class AnthropicLLM:
+    # グラス用(glass_llm.py)は、ここだけを差し替える
+    triage_prompt = TRIAGE_PROMPT
+    research_prompt = RESEARCH_PROMPT
+    _parse_triage = staticmethod(parse_triage)
+    _parse_research = staticmethod(parse_research)
+
     def __init__(self, model: str, search_tool: str = "web_search_20250305",
                  triage_thinking: str | None = None, research_thinking: str | None = None,
                  api_key: str | None = None) -> None:
@@ -271,7 +277,7 @@ class AnthropicLLM:
         extra = {"thinking": self.triage_thinking} if self.triage_thinking else {}
         try:
             resp = await self.client.messages.create(
-                model=self.model, max_tokens=2000, system=TRIAGE_PROMPT,
+                model=self.model, max_tokens=2000, system=self.triage_prompt,
                 output_config={"effort": "low"},
                 messages=[{"role": "user", "content": render_triage(turns, card_titles, since, searched)}],
                 **extra,
@@ -281,7 +287,7 @@ class AnthropicLLM:
         mark("triage_end")
         text = "".join(b.text for b in resp.content if b.type == "text")
         try:
-            t = parse_triage(text)
+            t = self._parse_triage(text)
         except LLMError as e:  # 判定の失敗は、利用者に見せず、「今回は調べない」とする(次の解析でやり直せる)
             print(f"[sidekick] 判定の出力を読めず、調べないことにした (code={e.code})", flush=True)  # 内容(detail)は、出力しない
             t = Triage(error=e.code)
@@ -303,7 +309,7 @@ class AnthropicLLM:
                 # 検索せずに答えることがあった(検索語が出ていても、検索0回で、カードが破棄された)
                 choice = {"tool_choice": {"type": "tool", "name": "web_search"}} if turn == 0 else {}
                 async with self.client.messages.stream(
-                    model=self.model, max_tokens=4096, system=RESEARCH_PROMPT, tools=tools,
+                    model=self.model, max_tokens=4096, system=self.research_prompt, tools=tools,
                     output_config={"effort": "low"}, messages=messages, **extra, **choice,
                 ) as stream:
                     first, answered = True, False
@@ -343,7 +349,7 @@ class AnthropicLLM:
             raise LLMError("refusal", "モデルが応答を拒否しました")
         if resp.stop_reason == "max_tokens":
             raise LLMError("max_tokens", "出力が長すぎて途中で切れました")
-        analysis = parse_research("".join(b.text for b in resp.content if b.type == "text"))
+        analysis = self._parse_research("".join(b.text for b in resp.content if b.type == "text"))
         analysis.usage, analysis.model = usage, self.model
         # 安全装置: 検索を1回もせずに作ったカードは、出典のない記憶の産物なので出さない
         if usage["searches"] == 0 and analysis.cards:
