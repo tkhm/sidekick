@@ -55,8 +55,10 @@ uv run python worker/local.py
 - `uv run python tests/test_leak.py` / `tests/test_access.py`(共通ロジック。費用なし)。
 - Worker 版の漏れの検査: dev を起動し、秘密の文字列を含む発話を、SSE を開いたまま送り、`/api/trace` と、dev のログ全体に出ないことを確かめる(2026-11-29 に実施、0件)。
 
-## 現在の配備(2026-11-29)
-- Worker 名 `sidekick`、公開は既定の `https://<Worker名>.<自分のサブドメイン>.workers.dev`(Access をかけてある)。ログインなしの要求は、すべて Access のログイン画面へ転送される。
-- Access の Team domain と AUD tag は、`wrangler.jsonc` の `vars` に自分の値を入れる。実値は Git に入れず、Git 管理外の `wrangler.local.jsonc`(`wrangler.jsonc` のコピー)に置き、`wrangler deploy -c wrangler.local.jsonc` で配備する。シークレットは `ANTHROPIC_API_KEY` と `METRICS_SALT`。
-- 2026-11-29 に、重複判定の修正を含む版を配備し、iPhone で確認。
-- 未実施: カスタムドメインへの移行(その後は `workers_dev` を false に)、実機(iPhone)での確認、Analytics Engine の集計の確認。
+## 現在の配備(2026-12-26)
+- Worker 名 `sidekick`、公開は自分のドメインのサブドメイン(Access をかけてある)。`workers.dev` は無効。招待制で動かし、ログインなしで開くのは `/glass/` 以下だけ。
+- 自分のドメインは、`wrangler.local.jsonc` に `"workers_dev": false, "routes": [{ "pattern": "sidekick.example.com", "custom_domain": true }]` と書いて配備した。Access は、同じアプリケーションに Public hostname を足した。新しく作ると、AUD tag が変わる。
+- Access の Team domain と AUD tag は、`wrangler.jsonc` の `vars` に自分の値を入れる。実値は Git に入れず、Git 管理外の `wrangler.local.jsonc`(`wrangler.jsonc` のコピー)に置き、`wrangler deploy -c wrangler.local.jsonc` で配備する。シークレットは `ANTHROPIC_API_KEY`、`METRICS_SALT`、`SONIOX_API_KEY`、`ADMIN_EMAIL`。
+- `Registry` を足した版より前には、Cloudflare のロールバックで戻せない([制限](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/))。不具合は、コードを直して配備し直す。
+- シークレットを入れ替えた直後は、前の値で動くことがある。1〜2分待って、アプリを開き直す。
+- 未実施: Analytics Engine の集計の確認。
