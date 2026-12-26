@@ -29,25 +29,38 @@ export async function fileChunks(file, onChunk, onEnd) {
   return { close: () => clearInterval(id) };
 }
 
+// マイクの周波数のまま受け取り、間の音を平均して 16 kHz に間引く。AudioContext に 16 kHz を頼むと、Firefox 147 までは、マイクをつなげない
 const WORKLET = `registerProcessor("pcm", class extends AudioWorkletProcessor {
-  constructor() { super(); this.buf = new Float32Array(${CHUNK}); this.n = 0; }
+  constructor() { super(); this.buf = new Float32Array(${CHUNK}); this.n = this.sum = this.count = this.phase = 0; }
   process([input]) {
     for (const v of input[0] ?? []) {
-      this.buf[this.n++] = v;
+      this.sum += v;
+      this.count += 1;
+      this.phase += ${RATE};
+      if (this.phase < sampleRate) continue;
+      this.phase -= sampleRate;
+      this.buf[this.n++] = this.sum / this.count;
+      this.sum = this.count = 0;
       if (this.n === this.buf.length) { this.port.postMessage(this.buf); this.n = 0; }
     }
     return true;
   }
 });`;
 
-export async function micChunks(onChunk) {
+/** onDevice(name): 使っているマイクの名前。選んだ覚えのないマイクだと、音が入らない原因になる。 */
+export async function micChunks(onChunk, _onEnd, onDevice) {
+  // https か localhost でないと、ブラウザがマイクを使わせない
+  if (!navigator.mediaDevices) throw Object.assign(new Error(), { name: "InsecureContext" });
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
-  const ctx = new AudioContext({ sampleRate: RATE });
+  onDevice?.(stream.getAudioTracks()[0].label);
+  // 音は鳴らさない。既定のままだと、スピーカー側が動かない機器で、マイクの処理まで止まる
+  const ctx = new AudioContext({ sinkId: { type: "none" } });
   const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
   await ctx.audioWorklet.addModule(url);
   URL.revokeObjectURL(url);
   const node = new AudioWorkletNode(ctx, "pcm");
   node.port.onmessage = (e) => onChunk(toPcm16(e.data));
   ctx.createMediaStreamSource(stream).connect(node);
+  ctx.resume(); // ブラウザによっては、止まった状態で始まる。動けないと終わらないので、待たない
   return { close: () => { stream.getTracks().forEach((t) => t.stop()); return ctx.close(); } };
 }

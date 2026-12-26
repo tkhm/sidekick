@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>グラス共通部品の確認</title>
+<title>ブラウザの確認画面</title>
 <style>
   body { font: 15px/1.6 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 1080px; color: #1c1f1d; background: #f6f7f6; }
   h1 { font-size: 18px; } h2 { font-size: 14px; margin: 20px 0 6px; }
@@ -12,10 +12,11 @@
   #lens { display: block; background: #000; max-width: 100%; }
   #lens .body { fill: #40ff5e; } #lens .status { fill: #40ff5e; opacity: .4; }
   fieldset { border: 0; padding: 0; margin: 20px 0 6px; display: flex; gap: 16px; align-items: center; } fieldset label { display: flex; gap: 4px; font-size: 15px; } fieldset [hidden] { display: none; }
-  #note, #note2 { font-size: 13px; color: #556; margin: 6px 0; }
+  #about, #note, #note2 { font-size: 13px; color: #556; margin: 6px 0; }
   #interim { color: #667; min-height: 1.6em; } #log { margin: 0; padding-left: 1.2em; } #log .p { color: #889; }
 </style>
-<h1>グラス共通部品の確認</h1>
+<h1>ブラウザの確認画面</h1>
+<p id="about">機種のアプリは動かさず、共通部品だけを試すページ。Even G2 と Rokid の公式シミュレーターとは別のもの。</p>
 <form id="connect">
   <label>サーバーの URL <input id="server" size="30" required></label>
   <label>グラス用トークン <input id="token" type="password" size="30" autocomplete="off" required></label>
@@ -29,6 +30,7 @@
   <button id="reset" disabled>新しい会話</button>
   <span id="state"></span>
 </div>
+<p id="input" hidden>入ってくる音 <meter id="level" max="0.3"></meter> <span id="device-name"></span> <strong id="silent"></strong></p>
 <form id="typed"><input id="text" placeholder="文字で送る(音声認識を使わずに確かめる)" disabled> <button disabled>送信</button></form>
 
 <fieldset id="device">
