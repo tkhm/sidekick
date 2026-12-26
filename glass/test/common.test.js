@@ -256,6 +256,19 @@ test("組み合わせ: 新しい順に出し、画面を替えると割り付け
   app.close();
 });
 
+test("組み合わせ: トークンが使えないことを、どの経路で分かっても1回だけ知らせる", async () => {
+  let refused = 0, close;
+  const app = createSidekick({ config: { serverUrl: "http://s" }, token: "t", screen: SCREENS.even, onFrame() {}, onUnauthorized: () => { refused += 1; },
+    platform: { WebSocket: FakeSocket, fetch: async () => reply({ error: "unauthorized" }, 401), openEvents: (_url, o) => { close = o.onClose; return { close() {} }; } } });
+  app.start(); // 一時キーを断られる
+  await tick(5);
+  assert.equal(refused, 1);
+  close(401);
+  await app.sendText("発話").catch(() => {});
+  assert.equal(refused, 1);
+  await app.close();
+});
+
 test("状態の行: 聞き取りの状態は、止まっているときは話題より優先し、異常よりは後にする", async () => {
   const frames = [];
   let push;
