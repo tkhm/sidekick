@@ -1,10 +1,13 @@
+// 見本。配備には使わない。wrangler.local.jsonc(Git 管理外)に写して自分の値を入れ、worker/deploy.py で配備する
 {
   "name": "sidekick",
   "main": "src/entry.py",
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["python_workers"],
+  // 自分の設定を付け忘れた配備を止める
+  "build": { "command": "[ \"$WRANGLER_COMMAND\" != deploy ] || [ -n \"$SIDEKICK_DEPLOY\" ] || { echo '配備は、一番上で uv run python worker/deploy.py を実行する' >&2; exit 1; }" },
   // 公開は、Cloudflare Access をかけた URL だけ(Access の AUD を Worker 側でも検証する)。プレビュー URL は無効
-  // 当面は、既定の workers.dev の URL を使う。カスタムドメインに移したら、false にする
+  // 自分のドメインを使うなら、workers_dev を false にして、routes を足す(worker/README.md)
   "workers_dev": true,
   "preview_urls": false,
   // 会話の中身を残さないため、ログ・トレースは無効にする(既定で有効なので、明示する)
@@ -24,6 +27,6 @@
     { "name": "GLASS_RATE", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
     { "name": "PAIR_RATE", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
   ],
-  // 自分の Access の値を入れる(空のままだと、すべて 503 で拒否する)。実値は Git に入れず、Git 管理外の wrangler.local.jsonc に置く
+  // 自分の Access の値を入れる(空のままだと、すべて 403 で拒否する)。実値は Git に入れない
   "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "MAX_RUNS_PER_MIN": "20", "MAX_SEARCHES_PER_HOUR": "150", "TOTAL_LIMIT_USD": "50" }
 }

@@ -24,6 +24,14 @@ def read_env(path: Path) -> dict[str, str]:
     return out
 
 
+def prepare() -> None:
+    """共通ロジックをコピーし、必要なら npm の部品を入れる。"""
+    subprocess.run([sys.executable, HERE / "sync_core.py"], check=True)
+    lock, done = HERE / "package-lock.json", HERE / "node_modules/.package-lock.json"
+    if not done.exists() or done.stat().st_mtime < lock.stat().st_mtime:
+        subprocess.run(["npm", "ci"], cwd=HERE, check=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Worker 版を、手元で招待制として動かす")
     ap.add_argument("--stt-key-sec", type=int, default=600, help="音声認識の一時キー1本で聞き取れる秒数。切り替えを短い時間で確かめるときに縮める(既定600)")
@@ -38,10 +46,7 @@ def main() -> None:
     if not keys["SONIOX_API_KEY"]:
         print("注意: .env に SONIOX_API_KEY がない。文字で送ることはできるが、聞き取りはできない")
 
-    subprocess.run([sys.executable, HERE / "sync_core.py"], check=True)
-    lock, done = HERE / "package-lock.json", HERE / "node_modules/.package-lock.json"
-    if not done.exists() or done.stat().st_mtime < lock.stat().st_mtime:
-        subprocess.run(["npm", "ci"], cwd=HERE, check=True)
+    prepare()
 
     settings = keys | {"DEV_USER": ADMIN, "ADMIN_EMAIL": ADMIN, "GLASS_INVITE": "1", "STT_KEY_SEC": str(opt.stt_key_sec)}
     env_file = HERE / ".wrangler" / "local.env"  # .wrangler/ は Git の管理外
