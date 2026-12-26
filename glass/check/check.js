@@ -47,7 +47,7 @@ function logReconnect(state) { // 途中でつなぎ直した場所を残す。�
     const li = document.createElement("li");
     li.textContent = `── ${new Date().toLocaleTimeString("ja-JP")} 音声認識をつなぎ直し ──`;
     li.className = "p";
-    $("log").append(li);
+    $("log").prepend(li);
   }
 }
 
@@ -55,7 +55,7 @@ const rows = new Map(); // 発話の ID → 行
 function logUtterance(text, { uid, provisional }) {
   mark(provisional ? "最初の暫定を送信" : "最初の確定を送信");
   let li = rows.get(uid);
-  if (!li) { li = document.createElement("li"); rows.set(uid, li); $("log").append(li); }
+  if (!li) { li = document.createElement("li"); rows.set(uid, li); $("log").prepend(li); }
   li.textContent = text;
   li.className = provisional ? "p" : "";
 }
