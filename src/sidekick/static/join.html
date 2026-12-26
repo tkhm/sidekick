@@ -24,7 +24,10 @@
     <tr><th>このサービス</th><td>音声は受け取らない。文字とカードは会話の間だけメモリに置き、保存しない。保存するのは、呼び名、登録した端末、月ごとの使用量だけ。</td></tr>
   </table>
   <label class="check"><input type="checkbox" id="agree" required> <span>送り先と、相手の声も送られることを理解した</span></label>
-  <label id="keyRow">招待の文字列(自分で立てたサーバーでは GLASS_TOKEN) <input id="key" type="password" autocomplete="off" required></label>
+  <div id="keyRow">
+    <p><strong>招待の情報がない。</strong>サービス提供者から届いた招待リンクを、もう一度そのまま開く。リンクの # より後ろが欠けると、登録できない。</p>
+    <label>自分で立てたサーバーの GLASS_TOKEN(招待リンクで使う人は入れない) <input id="key" type="password" autocomplete="off" required></label>
+  </div>
   <label>グラスに出ている8文字のコード <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" required></label>
   <button id="send">登録する</button>
 </form>

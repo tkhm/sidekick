@@ -18,7 +18,7 @@ const TOKEN_KEY = "glassToken";
 const openEvents = (url, options) => openFetchEvents(url, { ...options, init: { timeout: 24 * 60 * 60 * 1000 } });
 
 export default {
-  data: { body: [], status: "起動中", code: "", joinUrl: `${config.serverUrl.replace(/^https?:\/\/|\/+$/g, "")}/glass/join`, pairing: false, guide: false },
+  data: { body: [], status: "起動中", code: "", pairing: false, guide: false },
 
   onLoad(query) {
     // 開くときの引数でもトークンを渡せる(コードでの登録がないサーバー用)。config.token があるのはシミュレーター用だけ
@@ -167,7 +167,7 @@ export default {
 <page>
   <view class="screen">
     <view ink:if="{{pairing}}" class="cards">
-      <text ink:if="{{code}}" class="text">招待のリンクか {{joinUrl}} をスマホなどで開き、次のコードを入れる</text>
+      <text ink:if="{{code}}" class="text">サービス提供者から届いた招待リンクをスマホなどで開き、次のコードを入れる</text>
       <text ink:if="{{code}}" class="code">{{code}}</text>
       <text class="text">聞き取り中は、相手の声も含めて、音声が Soniox に、文字が Claude に送られる</text>
     </view>

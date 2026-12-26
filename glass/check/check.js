@@ -90,8 +90,8 @@ $("pair").addEventListener("click", async () => {
     const token = await pair({
       serverUrl,
       onCode(code) {
-        draw({ lines: [{ role: "body", text: `登録コード ${code}` }, { role: "status", text: "登録ページでコードを入力" }] });
-        $("link").textContent = `登録ページ(${serverUrl.replace(/\/+$/, "")}/glass/join)で ${code} を入力`;
+        draw({ lines: [{ role: "body", text: `登録コード ${code}` }, { role: "status", text: "招待リンクを開いて、コードを入れる" }] });
+        $("link").textContent = `サービス提供者から届いた招待リンクを開き、${code} を入れる`;
       },
     });
     localStorage.setItem("glassToken", token); // 登録した端末として、次からも使う
