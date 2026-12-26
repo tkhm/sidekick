@@ -123,7 +123,7 @@ async def authenticate(request, env) -> str | None:
     return pseudo_id(str(claims.get("email") or claims.get("sub")), salt)
 
 
-# ---------------------------------------------------------------- グラス用の入口(ADR-G06、G07)
+# ---------------------------------------------------------------- グラス用の入口(ADR-G06、G11)
 GLASS_ROUTES = {("GET", "events"), ("POST", "utterance"), ("POST", "reset"), ("POST", "stt-key")}
 
 

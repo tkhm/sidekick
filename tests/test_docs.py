@@ -30,6 +30,10 @@ SPECS = [
     ("05-2", "src/sidekick/glass_llm.py", "TOPIC_GAP_SEC", lambda v: f"{v:g}秒以上"),
     ("05-3", "src/sidekick/glass_llm.py", "MAX_CARDS_PER_RUN", lambda v: f"{v:g}件まで"),
     ("06-1", "src/sidekick/glass.py", "MIN_TOKEN_CHARS", lambda v: f"{v:g}文字以上"),
+    ("06-6", "src/sidekick/accounts.py", "INVITE_TRIES", lambda v: f"{v:g}回まちがえると"),
+    ("06-7", "src/sidekick/accounts.py", "CODE_LEN", lambda v: f"コードは{v:g}文字"),
+    ("06-7", "src/sidekick/accounts.py", "PAIR_SEC", lambda v: f"{v / 60:g}分で切れ"),
+    ("08-4", "src/sidekick/accounts.py", "NEAR", lambda v: f"上限の{v * 10:g}割"),
 ]
 
 

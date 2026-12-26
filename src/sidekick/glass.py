@@ -1,4 +1,4 @@
-"""グラス用の入口の、実行環境に依存しない部分(ADR-G01、G06、G07)。FastAPI と Cloudflare Workers の両方から使う。
+"""グラス用の入口の、実行環境に依存しない部分(ADR-G01、G06、G11)。FastAPI と Cloudflare Workers の両方から使う。
 
 - トークンの検証(Access の代わり)と、CORS のヘッダー
 - STT の一時キーの発行: 要求の組み立て、応答の読み取り、回数の上限
