@@ -10,6 +10,7 @@ import asyncio
 import json
 import re
 import time
+import warnings
 from urllib.parse import urlparse
 
 import anthropic  # トップレベルで取り込む(デプロイ時のスナップショットに入り、起動の CPU が減る)
@@ -47,6 +48,9 @@ def patch_anthropic_sse():
 
 
 patch_anthropic_sse()
+
+# anthropic の既定の設定のうち、Workers では効かない2つの知らせ。害はなく、ログではエラーに見えるので、これだけを消す
+warnings.filterwarnings("ignore", r"The following transport option\(s\) are not supported on Emscripten and will be ignored: limits, socket_options\.", UserWarning)
 
 # JS のオブジェクトは、トップレベルに持てない(deploy のスナップショット化で失敗する)。使う場所で作る。
 JSON_HEADERS = {"content-type": "application/json", "cache-control": "no-store"}
