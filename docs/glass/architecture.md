@@ -118,9 +118,9 @@ Session（会話の状態と、判定・検索の流れ）と、Web 版の入口
 
 | 役割 | ① ブラウザの試作 | ② シミュレーター | ③ 本番（Even G2） | ④ 本番（Rokid・AIUI） |
 | --- | --- | --- | --- | --- |
-| グラス | Raspberry Pi のブラウザに描く枠 | Raspberry Pi で動かす公式シミュレーター。Even は Even Hub シミュレーター、Rokid は AIUI Studio の Web シミュレーター | Even G2 | Rokid Glasses |
+| グラス | Raspberry Pi のブラウザに描く枠 | Raspberry Pi で動かす公式シミュレーター。Even は Even Hub シミュレーター、Rokid は公式の CLI が開く Web シミュレーター | Even G2 | Rokid Glasses |
 | グラス用アプリ | Raspberry Pi のブラウザ。マイクも Pi につなぐ | シミュレーターの中 | iPhone。Even Realities アプリの中 | Rokid Glasses。AIUI の中 |
-| アプリの届け元 | Raspberry Pi、127.0.0.1:5173。Python 標準の Web サーバー | Even は①と同じ。Rokid は AIUI Studio | Even Hub（自分用ビルド） | AIUI Studio。スマホの Rokid アプリから入れる |
+| アプリの届け元 | Raspberry Pi、127.0.0.1:5173。Python 標準の Web サーバー | Even は①と同じ。Rokid は公式の CLI（127.0.0.1、番号は起動ごとに変わる） | Even Hub（自分用ビルド） | AIUI Studio。スマホの Rokid アプリから入れる |
 | サーバー | Raspberry Pi、127.0.0.1:8000。Sidekick 本体（Python、FastAPI） | ①と同じ | Cloudflare、`<Worker名>.<サブドメイン>.workers.dev`:443。Worker と Durable Object | ③と同じ |
 
 ①と②は Raspberry Pi 1台で完結する。2つの番号は、どちらも Pi の中からしか開けない。Web 版の入口には手元では認証がないので、外には公開しない。
@@ -136,7 +136,7 @@ Session（会話の状態と、判定・検索の流れ）と、Web 版の入口
 | サーバー → Soniox | 一時キーの発行 | HTTPS | `api.soniox.com`:443 |
 | サーバー → Claude API | 判定と検索 | HTTPS | `api.anthropic.com`:443 |
 
-④では、グラスに Wi-Fi がなければスマホの回線を通る見込み（R2）。②の Rokid のシミュレーターから、手元のサーバーに届くかは未確認。
+④では、グラスに Wi-Fi がなければスマホの回線を通る見込み（R2）。②の Rokid のシミュレーターから、同じ端末のサーバーに届くことは確かめた。Raspberry Pi での動作は未確認。
 
 ①で Pi に2つ起動するのは、「アプリの届け元」と「サーバー」の両方を Pi が受け持つため。本番では届け元が機種の仕組みに、サーバーが Cloudflare に移り、手元で起動するものはなくなる。②では、本番に載せるアプリそのものを動かす。③と④に進むときに置き換えるのは端末と接続先だけで、アプリは書き直さない。
 
