@@ -20,7 +20,7 @@ const TOKEN = "check-token-check-token-check", CODE = "BCDF-2345";
 const WORDS = "このあいだ話していたスタールに、今度の週末に行ってみようと思うんだけど";
 const BYTES_PER_CHAR = 3200; // 100 ms に1文字
 const LONG = "価格は季節と曜日で大きく変わり、平日の夕方は比較的空いている。予約は前日の昼まで変更でき、当日は電話で受け付ける。雨の日は席を選べる。"; // 65字
-const CARDS = ["平日の夕方が狙い目", "予約は前日まで無料", "駅から歩いて約8分"].map((title, i) => ({ id: `c${i}`, title, summary: LONG, confidence: "medium" }));
+const CARDS = ["平日の夕方が狙い目", "予約は前日まで無料", "駅から歩いて約8分"].map((title, i) => ({ id: `c${i}`, title, summary: LONG, url: `https://www.example.com/${i}`, confidence: "medium" }));
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function until(what, test, ms = 20000) {
@@ -176,6 +176,7 @@ try {
   await wait(2500);
   await settled();
   assert.equal(litLines(await shot("5-three-cards")), 9, "3件が9行に収まる");
+  await writeFile(join(OUT, "5-phone.png"), Buffer.from(await (await sim("screenshot/webview")).arrayBuffer())); // スマホの画面のカードの記録
   await press("double_click");
   await shot("6-exit");
   files.close();

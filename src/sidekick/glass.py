@@ -87,7 +87,8 @@ def read_stt_key(provider: str, status: int, body: object) -> dict:
 def glass_view(snapshot: dict, near_limit: bool = False) -> dict:
     """Session のスナップショットから、グラスに出す項目だけを取り出す。
 
-    最新の場面のカードを、新しい順に3枚まで出す(1画面に収める。会話中にめくる操作はさせない)。発話・過去の場面・出典の URL は送らない(詳細は Web 版の画面で見る)。
+    最新の場面のカードを、新しい順に3枚まで出す(1画面に収める。会話中にめくる操作はさせない)。発話と過去の場面は送らない。
+    出典の URL は、グラスには出さず、Even G2 のアプリがスマホの中の記録に使う。
     """
     moment = (snapshot.get("moments") or [{}])[-1]
     return {
@@ -97,5 +98,5 @@ def glass_view(snapshot: dict, near_limit: bool = False) -> dict:
         "checking": list(snapshot.get("checking") or []),
         "near_limit": near_limit,
         "moment": moment.get("id"),
-        "cards": [{k: c.get(k) for k in ("id", "title", "summary", "confidence")} for c in (moment.get("cards") or [])[:3]],
+        "cards": [{k: c.get(k) for k in ("id", "title", "summary", "confidence", "url")} for c in (moment.get("cards") or [])[:3]],
     }

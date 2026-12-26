@@ -162,7 +162,7 @@ def test_session_is_shared_with_web_and_view_is_slim():
                 break
         await asyncio.sleep(0.05)
         glass = [json.loads(x[6:]) for x in r.body.out]
-        assert glass[-1]["cards"][0]["title"] == "スタール(カレー店)" and "url" not in glass[-1]["cards"][0] and "turns" not in glass[-1]
+        assert glass[-1]["cards"][0]["title"] == "スタール(カレー店)" and glass[-1]["cards"][0]["url"] and "image" not in glass[-1]["cards"][0] and "turns" not in glass[-1]
         assert all(a != b for a, b in zip(glass, glass[1:]))  # 同じ表示は、送り直さない
         assert len(web.out) > len(glass) and json.loads(web.out[-1][6:])["turns"][0]["uid"] == "glass:g1"  # Web 版には、全体が届く
         do.writers.clear(), do.glass_writers.clear()

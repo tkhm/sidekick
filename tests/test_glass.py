@@ -77,11 +77,11 @@ def test_key_limiter_and_response():
 
 
 def test_view_has_only_display_fields():
-    card = {"id": "c", "title": "t", "summary": "s", "confidence": "low", "url": "https://secret.example", "image": None}
+    card = {"id": "c", "title": "t", "summary": "s", "confidence": "low", "url": "https://source.example", "image": "https://secret.example"}
     snap = {"status": "updated", "error": "", "topic": "", "checking": [], "turns": [{"text": "SECRET"}],
             "moments": [{"id": "m", "topic": "話題", "utterances": [{"text": "SECRET"}], "cards": [card]}]}
     v = glass_view(snap)
-    assert v["topic"] == "話題" and v["cards"] == [{"id": "c", "title": "t", "summary": "s", "confidence": "low"}]
+    assert v["topic"] == "話題" and v["cards"] == [{"id": "c", "title": "t", "summary": "s", "confidence": "low", "url": "https://source.example"}]
     assert "SECRET" not in json.dumps(v) and "secret" not in json.dumps(v)
     assert glass_view({"moments": []})["cards"] == []
 

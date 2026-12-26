@@ -6,6 +6,8 @@
 <style>
   body { font: 16px/1.6 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 480px; color: #1c1f1d; background: #f6f7f6; }
   h1 { font-size: 18px; } h2 { font-size: 15px; margin: 24px 0 0; } h2 + p { margin-top: 4px; } #state { min-height: 1.6em; font-size: 20px; font-weight: 600; } summary { font-size: 14px; }
+  #talks h3 { font-size: 14px; color: #556; margin: 12px 0 4px; } article { background: #fff; border: 1px solid #d5dad6; border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; overflow-wrap: anywhere; }
+  article h4, article p { margin: 0; font-size: 15px; } article .source { font-size: 13px; color: #556; } .source button { font-size: 13px; padding: 2px 8px; margin: 4px 0 0 4px; }
   label { display: grid; gap: 4px; font-size: 14px; } input { font: inherit; padding: 8px; min-width: 0; }
   button { font: inherit; padding: 8px 16px; margin: 8px 8px 0 0; } #help { font-size: 14px; color: #556; }
 </style>
@@ -17,6 +19,7 @@
 <p id="pairing" hidden>サービス提供者から届いた招待リンクを開き、このコードを入れてください。自分で立てたサーバーでは、招待リンクの代わりに、サーバーの /glass/join を開きます。登録できると、自動で始まります。</p>
 <h2>音声と文字の送り先</h2>
 <p>聞き取り中は、マイクの音声が Soniox に、文字にした会話が Claude(Anthropic)に送られます。会話の相手や周りの人の声も含みます。相手に伝えてから使ってください。</p>
+<p>グラスに出たカードは、このスマホの中にだけ保存され、7日たつと、次にアプリを開いたときに消えます。</p>
 <details id="manual">
 <summary>トークンを直接入れる(手元のサーバーで試すとき)</summary>
 <form id="setup">
@@ -24,6 +27,11 @@
   <button>保存してつなぐ</button>
 </form>
 </details>
-<p id="help">カードはグラスに出ます。この画面は、登録と操作に使います。<br>グラスの操作：止まったら、タップで再開。タップのあとに長押しで、メニュー(新しい会話、停止・再開)。ダブルタップで終了。</p>
+<p id="help">カードはグラスに出ます。この画面は、登録と操作、カードの見返し(下)に使います。<br>グラスの操作：止まったら、タップで再開。タップのあとに長押しで、メニュー(新しい会話、停止・再開)。ダブルタップで終了。</p>
+<h2>これまでのカード</h2>
+<p id="empty">グラスに出たカードが、出典つきでここに残ります。</p>
+<p id="unsaved" hidden>カードを保存できませんでした。アプリを閉じると消えます。</p>
+<div id="talks"></div>
+<button id="clear" type="button" hidden>全部消す</button>
 <script type="module" src="./main.js"></script>
 </html>

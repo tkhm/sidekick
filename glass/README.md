@@ -23,6 +23,8 @@ Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共�
 | Claude(Anthropic の API) | 文字にした会話。調べることを決め、Web で検索する | 原則30日以内に削除される。規約違反の疑いなどでは、より長く残ることがある([説明](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)) |
 | Sidekick のサーバー | 文字にした会話 | 会話とカードはメモリにだけ置き、保存しない。Worker 版が保存するのは、利用者の呼び名、登録した端末、月ごとの使用量だけ |
 
+Even G2 のアプリは、グラスに出たカードと出典を、本人のスマホの中に7日間残す(`even/README.md` の「カードをあとで見る」)。Rokid には残らない。
+
 ## ブラウザで動かす
 
 1. リポジトリの `.env` に足す。`GLASS_TOKEN` がなければ、グラス用の入口は開かない。
