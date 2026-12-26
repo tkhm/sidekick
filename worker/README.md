@@ -34,7 +34,16 @@ git pull
 
 `deploy.py` は、自分の設定 `worker/wrangler.local.jsonc` を確かめ、共通ロジックのコピー、`npm` の部品、配備までを続けて行う。Access の値が空のとき、または `wrangler.jsonc` に足された設定が写っていないときは、理由を出して止まる。配備せずに確かめるだけなら、`--dry-run` を付ける。
 
-`wrangler deploy` を直接使うと、見本の `wrangler.jsonc` で配備され、すべての画面が 403 になりうる。見本のままでは配備できないように止めてある。
+トークンに要る権限は2つ。
+
+| 範囲 | 権限 | 使うところ |
+|---|---|---|
+| アカウント | Workers の Edit。はじめて配備するときは Admin(Edit では Worker を作れない) | コードと設定 |
+| 自分のドメイン | Workers Routes の Edit | `routes` に書いたドメイン。アカウントの権限の一覧には出ないので、ドメインを範囲にしたポリシーを別に足す。`workers.dev` だけなら要らない |
+
+ドメインの権限がないと、コードは上がり、最後に `Custom domains` の `No access to the specified resource` で止まる。権限を足して、もう一度実行すればよい。
+
+見本の `wrangler.jsonc` では配備できないように止めてある。見本で配備すると、自分の設定と `name` が違えば別の Worker ができ、同じなら、すべての画面が 403 になる。
 
 - 会話はメモリにしかないので、配備すると、進行中の会話は消える。登録と使用量は残る
 - `Registry` を足した版より前には、Cloudflare のロールバックで戻せない([制限](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/))。不具合は、コードを直して配備し直す
@@ -48,7 +57,7 @@ git pull
    ```
    "routes": [{ "pattern": "sidekick.example.com", "custom_domain": true }],
    ```
-3. **最初の配備**: 「Workers の編集」の権限だけを持つ API トークンを作って `cloudflare.env` に書き、上の「配備し直す」の `deploy.py` に `--first` を付けて実行する。`--first` は、Access の値が空でも配備する。この時点では、すべての画面が 403 になる。
+3. **最初の配備**: 上の権限を持つ API トークンを作って `cloudflare.env` に書き、上の「配備し直す」の `deploy.py` に `--first` を付けて実行する。`--first` は、Access の値が空でも配備する。この時点では、すべての画面が 403 になる。
 4. **Access**: Zero Trust(無料プランで足りる)→ Access controls → Applications で、Self-hosted のアプリケーションを作る。
    - ドメインは 2. と同じもの。ポリシーは、許可するメールだけ。ログイン方法は GitHub か Google、セッションは1か月
    - Destinations → Public path overrides → Manage public paths に `/glass/*` を足す([説明](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths))。グラスのアプリはログイン画面を通せないので、ここだけを外す。Worker もすべてのパスで JWT を検証するので、広く外しすぎても、ほかの画面は 403 になる
