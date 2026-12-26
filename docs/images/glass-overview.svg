@@ -14,7 +14,7 @@
   <text class="h" x="24" y="32">声はグラスから STT へ、Sidekick に届くのは文字だけ</text>
   <text class="z" x="24" y="64">人</text>
   <text class="z" x="200" y="64">グラスとスマホ</text>
-  <text class="z" x="402" y="64">Sidekick（自分のサーバー）</text>
+  <text class="z" x="402" y="64">Sidekick（サーバー）</text>
   <text class="z" x="600" y="64">外部サービス</text>
   <path class="ar" d="M152 100H198" marker-end="url(#a)"/>
   <path class="ar dash" d="M200 124H154" marker-end="url(#a)"/>
