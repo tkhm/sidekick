@@ -112,18 +112,29 @@ Session（会話の状態と、判定・検索の流れ）と、Web 版の入口
 
 ![本番では、手元で起動する2つがどちらもなくなる](../images/glass-physical.svg)
 
-いま動くのは①だけ。②は2機種とも作っている途中で、③と④は配備していない。
+いま動くのは①と②。③と④は配備していない。
 
 **端末と、載せるもの**
 
-| 役割 | ① ブラウザの試作 | ② シミュレーター | ③ 本番（Even G2） | ④ 本番（Rokid・AIUI） |
-| --- | --- | --- | --- | --- |
-| グラス | Raspberry Pi のブラウザに描く枠 | Raspberry Pi で動かす公式シミュレーター。Even は Even Hub シミュレーター、Rokid は公式の CLI が開く Web シミュレーター | Even G2 | Rokid Glasses |
-| グラス用アプリ | Raspberry Pi のブラウザ。マイクも Pi につなぐ | シミュレーターの中 | iPhone。Even Realities アプリの中 | Rokid Glasses。AIUI の中 |
-| アプリの届け元 | Raspberry Pi、127.0.0.1:5173。Python 標準の Web サーバー | Even は①と同じ。Rokid は公式の CLI（127.0.0.1、番号は起動ごとに変わる） | Even Hub（自分用ビルド） | AIUI Studio。スマホの Rokid アプリから入れる |
-| サーバー | Raspberry Pi、127.0.0.1:8000。Sidekick 本体（Python、FastAPI） | ①と同じ | Cloudflare、`<Worker名>.<サブドメイン>.workers.dev`:443。Worker と Durable Object | ③と同じ |
+| 役割 | ① ブラウザの試作 | ② シミュレーター（Even G2） | ② シミュレーター（Rokid） | ③ 本番（Even G2） | ④ 本番（Rokid・AIUI） |
+| --- | --- | --- | --- | --- | --- |
+| グラス | Raspberry Pi のブラウザに描く枠 | Raspberry Pi で動かす Even Hub シミュレーター（デスクトップアプリ）の画面 | ブラウザで開いた公式の Web シミュレーターの画面 | Even G2 | Rokid Glasses |
+| グラス用アプリ | Raspberry Pi のブラウザ。マイクも Pi につなぐ | Raspberry Pi。シミュレーターの中の WebView。マイクも Pi につなぐ | ブラウザを開いた機器。Web シミュレーターの AIUI の中。マイクもその機器のもの | iPhone。Even Realities アプリの中 | Rokid Glasses。AIUI の中 |
+| アプリの届け元 | Raspberry Pi、127.0.0.1:5173。Python 標準の Web サーバー | Raspberry Pi、127.0.0.1:5174。Node.js の小さな Web サーバー | Raspberry Pi、127.0.0.1。公式の CLI（番号は起動ごとに変わる） | Even Hub（自分用ビルド） | AIUI Studio。スマホの Rokid アプリから入れる |
+| サーバー | Raspberry Pi、127.0.0.1:8000。Sidekick 本体（Python、FastAPI） | ①と同じ | ①と同じ | Cloudflare、`<Worker名>.<サブドメイン>.workers.dev`:443。Worker と Durable Object | ③と同じ |
 
-①と②は Raspberry Pi 1台で完結する。2つの番号は、どちらも Pi の中からしか開けない。Web 版の入口には手元では認証がないので、外には公開しない。
+①と②は Raspberry Pi 1台で完結する。どの番号も Pi の中からしか開けない。Web 版の入口には手元では認証がないので、外には公開しない。
+
+**②での2機種の違い**
+
+![アプリを動かす場所が、Even は Pi、Rokid はブラウザを開いた機器になる](../images/glass-simulators.svg)
+
+違いは2種類ある。
+
+- **開発の間だけの違い**：公式シミュレーターの形。Even はデスクトップアプリなので、画面もマイクも、起動した Pi のものになる。Rokid はブラウザの中で動くので、手元の PC で開けば、画面もマイクもその PC のものになる。
+- **本番でも残る違い**：アプリが動く場所。Even のアプリはスマホの側で動き、SDK を通してグラスに描かせる。Rokid のアプリはグラスの中で動き、自分で描く。Even のシミュレーターにだけスマホの画面が出るのは、このため。
+
+アプリのコードは、どちらも JS で、共通部品は同じ。
 
 **接続**
 
@@ -136,7 +147,7 @@ Session（会話の状態と、判定・検索の流れ）と、Web 版の入口
 | サーバー → Soniox | 一時キーの発行 | HTTPS | `api.soniox.com`:443 |
 | サーバー → Claude API | 判定と検索 | HTTPS | `api.anthropic.com`:443 |
 
-④では、グラスに Wi-Fi がなければスマホの回線を通る見込み（R2）。②の Rokid のシミュレーターから、同じ端末のサーバーに届くことは確かめた。Raspberry Pi での動作は未確認。
+④では、グラスに Wi-Fi がなければスマホの回線を通る見込み（R2）。②は、2機種とも Raspberry Pi で動くことを確かめた。
 
 ①で Pi に2つ起動するのは、「アプリの届け元」と「サーバー」の両方を Pi が受け持つため。本番では届け元が機種の仕組みに、サーバーが Cloudflare に移り、手元で起動するものはなくなる。②では、本番に載せるアプリそのものを動かす。③と④に進むときに置き換えるのは端末と接続先だけで、アプリは書き直さない。
 
@@ -151,7 +162,7 @@ Session（会話の状態と、判定・検索の流れ）と、Web 版の入口
 | ADR-G03 | 1画面に2〜3件を、機種ごとに割り付けて出す | ASR-G2、G6 | 採用 |
 | ADR-G04 | 画像は必須にせず、文字だけで成立させる | ASR-G2 | 採用 |
 | ADR-G10 | カードの選定基準を、グラス用に分けて持つ | ASR-G2、G7 | 採用 |
-| ADR-G05 | Even G2 は Even Hub アプリで作る | ASR-G5、G6 | 採用（未実装） |
+| ADR-G05 | Even G2 は Even Hub アプリで作る | ASR-G5、G6 | 採用 |
 | ADR-G06 | グラス用の入口を Web 版のサーバーに足し、Session を共有する | ASR-G6 | 採用 |
 | ADR-G09 | Rokid は AIUI アプリを第一候補にする | ASR-G5、G6 | 仮（実機判定待ち） |
 | ADR-G07 | 認証は、立てた人が決めるトークン1つにする | ASR-G4、G6 | 採用 |
@@ -236,7 +247,7 @@ Session（会話の状態と、判定・検索の流れ）と、Web 版の入口
 
 ## 6. 現状と次の行動
 
-2026-12-25 時点。共通部品とグラス用の入口は、試作がブラウザの確認画面で動いている（[glass/README.md](../../glass/README.md)）。次は、実際の会話でのカードの中身の確認（ADR-G10）と、2機種のシミュレーターへの対応。実機はどちらも未入手。作る順序は開発方針に置く。
+2026-12-26 時点。2機種のアプリが、公式シミュレーターで、マイクの入力からカードの表示まで動いている（[glass/README.md](../../glass/README.md)）。次は、実際の会話でのカードの中身の確認（ADR-G10）と、配備。実機はどちらも未入手。作る順序は開発方針に置く。
 
 ### 構造を左右する未決事項
 
