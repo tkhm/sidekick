@@ -5,6 +5,7 @@ import { PROVIDERS } from "../common/stt.js";
 import { createEvenApp } from "../even/app.js";
 import { manifest } from "../even/build.mjs";
 import { openXhrEvents } from "../even/events.js";
+import { createHistory } from "../even/history.js";
 
 const tick = (ms = 0) => new Promise((ok) => setTimeout(ok, ms));
 const CLICK = { sysEvent: { eventSource: 1 } }; // 0(タップ)の eventType は、省かれて届く
@@ -187,4 +188,48 @@ test("Even: XMLHttpRequest で SSE を受け取り、途中で分かれた1件�
   b.add("data: x\n\n");
   b.x.onload();
   assert.deepEqual([b.got, b.closed], [[], [401]]);
+});
+
+test("Even: カードの記録は、同じカードを重ねず、会話ごとに新しい順で残し、7日で消す", async () => {
+  const card = (id) => ({ id, title: id, summary: "本文", url: `https://example.com/${id}`, confidence: "high" });
+  const clock = { t: 0 }, store = { text: "" };
+  let talks;
+  const open = async () => {
+    const h = createHistory({ load: async () => store.text, save: async (t) => { store.text = t; return true; }, onChange: (x) => { talks = x; }, now: () => clock.t });
+    await h.open();
+    return h;
+  };
+  const ids = () => talks.map((t) => t.cards.map((c) => c.id).join(""));
+  let h = await open();
+  h.add([card("b"), card("a")]);
+  h.add([card("c"), card("b"), card("a")]);
+  assert.deepEqual(ids(), ["cba"]);
+  assert.equal(talks[0].cards[0].url, "https://example.com/c");
+  h.newTalk();
+  h.add([card("c")]); // 区切る前のカードが遅れて届いても、新しい会話に入れない
+  h.add([card("d")]);
+  clock.t = 31 * 60000; // 途切れたら、別の会話にする
+  h.add([card("e")]);
+  assert.deepEqual(ids(), ["e", "d", "cba"]);
+  await tick();
+  clock.t = 7 * 24 * 3600000 + 1;
+  h = await open();
+  assert.deepEqual(ids(), ["e"]);
+  h.add([card("f"), card("e")]);
+  await h.clear();
+  h = await open(); // 開き直しても、グラスに出たままのカードは戻らない
+  h.add([card("f"), card("e")]);
+  assert.deepEqual(ids(), []);
+  assert.ok(!store.text.includes("example.com"));
+  h.add([card("g"), card("f")]);
+  assert.deepEqual(ids(), ["g"]);
+});
+
+test("Even: 記録が壊れていれば空から始め、保存できなければ知らせる", async () => {
+  let failed = 0, talks;
+  const h = createHistory({ load: async () => "{", save: async () => false, onChange: (x) => { talks = x; }, onSaveError: () => { failed += 1; } });
+  await h.open();
+  h.add(Array.from({ length: 250 }, (_, i) => ({ id: `c${i}`, title: "", summary: "", url: "" })));
+  await tick();
+  assert.deepEqual([failed, talks[0].cards.length], [1, 200]);
 });

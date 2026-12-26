@@ -49,7 +49,7 @@ export async function build({ config, out = join(HERE, "dist") }) {
   await rm(app, { recursive: true, force: true });
   await mkdir(join(app, "even"), { recursive: true });
   await cp(join(HERE, "../common"), join(app, "common"), { recursive: true });
-  for (const f of ["index.html", "main.js", "app.js", "events.js"]) await cp(join(HERE, f), join(app, "even", f));
+  for (const f of ["index.html", "main.js", "app.js", "events.js", "history.js", "history-view.js"]) await cp(join(HERE, f), join(app, "even", f));
   await cp(join(sdk, "index.js"), join(app, "even/sdk.js"));
   const { serverUrl, sttProvider, languages } = config;
   await writeFile(join(app, "even/config.js"), `export const config = ${JSON.stringify({ serverUrl, sttProvider, languages })};\n`);

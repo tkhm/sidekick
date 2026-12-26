@@ -40,9 +40,10 @@ function page(status) {
 /**
  * onState(text) は、スマホの画面に出す状態。onMode は、"pairing"(コードで登録中)、"token"(トークンの入力待ち)、"connected" で呼ぶ。
  * saveToken(token) は、登録で得たトークンを保存する。platform は createSidekick と pair に渡す(テスト用)。
+ * onCards(cards) は出ているカードを、onNewConversation() は会話が新しくなったことを知らせる。
  * open() で画面を作る。トークンがあれば connect(token)、なければ register() を呼ぶ。使えないトークンなら、自分で登録に移る。
  */
-export function createEvenApp({ bridge, config, onState, onMode, saveToken, platform = { openEvents: openXhrEvents }, now = Date.now }) {
+export function createEvenApp({ bridge, config, onState, onMode, onCards, onNewConversation, saveToken, platform = { openEvents: openXhrEvents }, now = Date.now }) {
   let sidekick = null, listening = "stopped", lastAudio = 0, interrupted = false, opening = false, timer = null;
   let session = 0, pairing = null, retryPairing = false; // session は、つなぎ直しや登録のたびに増やし、古い方の結果を捨てる
 
@@ -114,7 +115,7 @@ export function createEvenApp({ bridge, config, onState, onMode, saveToken, plat
   }
 
   const toggle = () => { if (sidekick) listening === "stopped" ? start() : sidekick.stop(); };
-  const newConversation = () => sidekick?.newConversation().catch(() => sidekick?.setDeviceError("新しい会話にできません"));
+  const newConversation = () => sidekick?.newConversation().then(() => onNewConversation?.()).catch(() => sidekick?.setDeviceError("新しい会話にできません"));
 
   async function close() {
     session += 1;
@@ -136,6 +137,7 @@ export function createEvenApp({ bridge, config, onState, onMode, saveToken, plat
       config, token, screen, platform,
       stateText: STATE_TEXT,
       onFrame: (f) => mine === session && onFrame(f),
+      onCards: (cards) => mine === session && onCards?.(cards),
       onUnauthorized: () => mine === session && register({ refused: true }),
       onListening(state) {
         listening = state;
