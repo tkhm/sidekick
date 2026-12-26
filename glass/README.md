@@ -9,6 +9,7 @@ Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共�
 | `rokid/` | Rokid Glasses 用の AIUI アプリ。[動かし方と、実機で確かめること](rokid/README.md) |
 | `demo/` | デモ動画の撮影。台本の会話を再生し、グラスの画面の変化を MP4 と GIF にする |
 | `check/` | 確認画面。マイク、録音、文字のどれかを入れて、カードが出るまでを見る |
+| `VERIFY.md` | 配備や実機の前に、手元で確かめること。手順と合格の目安 |
 | `test/` | 共通部品のテスト。`npm test`(費用なし) |
 | `../src/sidekick/glass_llm.py` | カードに何を出すかの基準とプロンプト |
 | `../src/sidekick/glass.py` | サーバーの入口の共通部分。ローカル版は `glass_app.py`、Worker 版は `worker/src/entry.py` がつなぐ |
@@ -75,7 +76,7 @@ uv run --env-file .env python experiments/eval_glass_cards.py --trace experiment
 
 設定の手順は `worker/README.md` にある。1人用では、`GLASS_TOKEN` をそのまま接続に使うこともできる(シミュレーターや手元の確認用)。
 
-Worker は、擬似グラスの確認画面も `/glass/check/` で配信する。「コードで登録」を押すと、グラスの端末と同じ手順で登録できる。
+Worker は、ブラウザの確認画面も `/glass/check/` で配信する。「コードで登録」を押すと、グラスの端末と同じ手順で登録できる。
 
 ローカル版(`uv run sidekick`)には、コードでの登録と月の上限がない。`GLASS_TOKEN` だけで使う。
 

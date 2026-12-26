@@ -62,7 +62,7 @@ class KeyLimiter:
         self._times.append(now)
 
 
-def stt_key_request(provider: str, api_key: str) -> tuple[str, dict, dict]:
+def stt_key_request(provider: str, api_key: str, session_sec: int = KEY_SESSION_SEC) -> tuple[str, dict, dict]:
     """事業者に一時キーを求める要求の (URL, ヘッダー, 本文)。事業者を足すときは、ここと read_stt_key に分岐を足す。"""
     if provider != "soniox":
         raise STTKeyError(400, "stt_provider")
@@ -72,7 +72,7 @@ def stt_key_request(provider: str, api_key: str) -> tuple[str, dict, dict]:
         SONIOX_KEY_URL,
         {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         {"usage_type": "transcribe_websocket", "expires_in_seconds": KEY_EXPIRES_SEC, "single_use": True,
-         "max_session_duration_seconds": KEY_SESSION_SEC},
+         "max_session_duration_seconds": session_sec},
     )
 
 

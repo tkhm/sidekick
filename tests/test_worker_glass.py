@@ -169,6 +169,11 @@ def test_session_is_shared_with_web_and_view_is_slim():
     asyncio.run(go())
 
 
+def test_stt_key_can_only_be_shortened():
+    seconds = lambda **kw: entry.stt_key_sec(NS(**kw))
+    assert [seconds(), seconds(STT_KEY_SEC="60"), seconds(STT_KEY_SEC="9999")] == [600, 60, 600]
+
+
 def test_stt_key_limit():
     async def go():
         env = Env(MAX_STT_KEYS_PER_HOUR="1")

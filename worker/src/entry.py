@@ -51,7 +51,7 @@ patch_anthropic_sse()
 # JS のオブジェクトは、トップレベルに持てない(deploy のスナップショット化で失敗する)。使う場所で作る。
 JSON_HEADERS = {"content-type": "application/json", "cache-control": "no-store"}
 PAGES = {"/": "/glance.html", "/detail": "/detail.html", "/trace": "/trace.html"}
-# ログインなしで開けるファイル。登録ページと、擬似グラスの確認画面
+# ログインなしで開けるファイル。登録ページと、ブラウザの確認画面
 GLASS_PAGES = {"/glass/join": "/join.html", "/glass/join.js": "/join.js", "/glass/check/": "/glass/check/index.html"}
 GLASS_ASSET = re.compile(r"/glass/(check|common)/[a-z]+\.js")
 ADMIN_OPS = {"overview", "add_user", "invite", "update_user", "remove_user", "remove_device"}
@@ -256,6 +256,11 @@ async def admin_fetch(request, env, path: str, user: str):
         return json_response({"error": "bad_request"}, 400)
 
 
+def stt_key_sec(env) -> int:
+    """1本のキーで聞き取れる秒数。STT_KEY_SEC は、切り替えを短い時間で確かめるために縮めるときだけ使う。"""
+    return min(int(str(getattr(env, "STT_KEY_SEC", "") or KEY_SESSION_SEC)), KEY_SESSION_SEC)
+
+
 async def issue_stt_key(env, limiter: KeyLimiter, body: str) -> dict:
     from js import AbortSignal, fetch
 
@@ -264,7 +269,7 @@ async def issue_stt_key(env, limiter: KeyLimiter, body: str) -> dict:
         provider = str(b.get("provider", "")) if isinstance(b, dict) else ""
     except ValueError:
         provider = ""
-    url, headers, payload = stt_key_request(provider, str(getattr(env, "SONIOX_API_KEY", "") or ""))
+    url, headers, payload = stt_key_request(provider, str(getattr(env, "SONIOX_API_KEY", "") or ""), stt_key_sec(env))
     limiter.take()
     try:
         r = await fetch(url, js({"method": "POST", "headers": headers, "body": json.dumps(payload), "signal": AbortSignal.timeout(10000)}))
@@ -470,14 +475,14 @@ class UserSession(DurableObject):
         glass = url.path.startswith(PREFIX)
         path = f"/api/{url.path[len(PREFIX):]}" if glass else url.path
         if glass and path == "/api/stt-key" and request.method == "POST":
-            quota = await registry(self.env, "reserve_stt", user=self.account, seconds=KEY_SESSION_SEC)
+            quota = await registry(self.env, "reserve_stt", user=self.account, seconds=stt_key_sec(self.env))
             if not quota["ok"]:
                 return json_response({"error": quota["code"]}, 429)
             self.near_limit = quota["near"]
             try:
                 return json_response(await issue_stt_key(self.env, self.key_limiter, await request.text()))
             except STTKeyError as e:  # キーを渡していないので、先に数えた分を戻す
-                await self._record(stt_sec=-KEY_SESSION_SEC)
+                await self._record(stt_sec=-stt_key_sec(self.env))
                 return json_response({"error": e.code}, e.status)
         if path == "/api/events" and request.method == "GET":
             ts = TransformStream.new()

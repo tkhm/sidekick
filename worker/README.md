@@ -9,13 +9,15 @@
 - 会話はメモリだけ。接続が無くなると、DO が休止して消える。ストレージに書かない。`observability` は無効。
 
 ## ローカルで試す
+リポジトリの `.env` に `ANTHROPIC_API_KEY` と `SONIOX_API_KEY` を入れて、一番上で実行する。
 ```bash
-uv run python worker/sync_core.py          # 共通ロジックのコピーを作る(生成物。毎回、dev/deploy の前に)
-cd worker && npm install
-printf 'ANTHROPIC_API_KEY=...\nDEV_USER=dev@example.com\n' > .dev.vars   # Git の管理外
-uvx --from workers-py pywrangler dev --port 8788
+uv run python worker/local.py
 ```
-グラス用の入口も試すなら、`.dev.vars` に `GLASS_INVITE=1` と `ADMIN_EMAIL=dev@example.com` を足し、`http://localhost:8788/admin` で招待を作る。
+共通ロジックのコピー(生成物)、`npm` の部品、起動までを続けて行い、招待制で動かす。`http://localhost:8788/admin` で招待を作る。何をどう確かめるかは `glass/VERIFY.md` にある。
+
+- 自分の `wrangler.local.jsonc` と `.dev.vars` は使わない。Cloudflare には何も出さない
+- 登録と使用量は `worker/.wrangler/state/` に残る
+- `--stt-key-sec 60` を付けると、一時キー1本で聞き取れる時間(`STT_KEY_SEC`)が60秒になる。切り替えを短い時間で確かめるときに使う
 
 `ACCESS_AUD` / `ACCESS_TEAM_DOMAIN` が空のときだけ、`DEV_USER` を認める。本番では、必ず Access の値を入れる(空のままなら、すべて 403)。
 

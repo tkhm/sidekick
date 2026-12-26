@@ -38,7 +38,7 @@ Rokid の公式の CLI(`aix preview`)を使う。Rokid のアカウントは要�
 
 `out/sim/` には `GLASS_TOKEN` が入る。グラスや AIUI Studio に入れない。
 
-コードでの登録を試すときは、`npm run sim` の代わりに `npm run sim:pair` を使う。トークンは埋め込まれない。登録の入口は Worker 版にしかないので、`../../worker/README.md` の「ローカルで試す」で起動し、`../config.json` の `serverUrl` を `http://localhost:8788` にする。
+コードでの登録を試すときは、`npm run sim` の代わりに `npm run sim:pair` を使う。トークンは埋め込まれない。登録の入口は Worker 版にしかないので、先にリポジトリの一番上で `uv run python worker/local.py` を実行する。設定のサーバーがローカル版(8000番)なら、Worker 版(8788番)につなぎ替える。
 
 ## グラスに入れる(実機では未確認)
 

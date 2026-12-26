@@ -8,10 +8,11 @@ import { headless, serve, simulator, virtualDisplay } from "./serve.mjs";
 
 const PORT = 5174, AUTOMATION_PORT = 9898;
 
+const pairing = process.argv.includes("--pair");
 const config = await readConfig();
+if (pairing) config.serverUrl = config.serverUrl.replace(/:8000\/?$/, ":8788"); // 登録があるのは Worker 版だけ(worker/local.py)
 const { app } = await build({ config });
 await serve(app, PORT, headless ? { automation: AUTOMATION_PORT } : {});
-const pairing = process.argv.includes("--pair");
 // 毎回入れなくて済むように、手元のサーバーと同じ .env のトークンを渡す
 const dotenv = await readFile(join(import.meta.dirname, "../../.env"), "utf8").catch(() => "");
 const token = pairing ? "" : dotenv.match(/^GLASS_TOKEN=(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2") ?? "";
