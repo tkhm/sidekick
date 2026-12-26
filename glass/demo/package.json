@@ -4,6 +4,6 @@
   "license": "MIT",
   "type": "module",
   "description": "デモ動画の撮影",
-  "scripts": { "film": "node film.mjs", "record": "node record.mjs" },
+  "scripts": { "film": "node film.mjs", "signup": "node signup.mjs", "record": "node record.mjs" },
   "dependencies": { "playwright": "1.63.0" }
 }
