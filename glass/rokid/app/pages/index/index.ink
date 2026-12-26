@@ -117,7 +117,7 @@ export default {
     const usual = lines.find((l) => l.role === "status")?.text ?? "";
     this.setData({
       body: lines.filter((l) => l.role === "body").map((l) => l.text),
-      status: this.controls.confirming() ? "新しい会話にするならタップ" : this.micError || notice || (this.want ? usual || (this.listening ? "聞き取り中" : "接続中") : "停止中。タップで再開"),
+      status: this.controls.confirming() ? "新しい会話にするならタップ" : this.micError || notice || (!this.want ? "停止中。タップで再開" : this.listening ? usual || "聞き取り中" : "接続中"),
     });
   },
 };

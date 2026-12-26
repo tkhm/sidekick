@@ -186,7 +186,7 @@ test("表示: 状態の行は、エラー、調べている語、話題の順に
   const busy = { status: "processing", checking: ["語", "別の語"] };
   assert.equal(buildDisplay(view(busy)).status, "調べ中: 語、別の語");
   assert.equal(buildDisplay(view({ ...busy, error: "失敗" })).status, "失敗");
-  assert.equal(buildDisplay(view({ cards: [] })).status, "話題");
+  assert.equal(buildDisplay(view({ cards: [] })).status, "話題: 話題");
   assert.equal(buildDisplay(view()).status, "");
   assert.equal(buildDisplay(null, { linkLost: true }).notice, "接続が切れました");
 });

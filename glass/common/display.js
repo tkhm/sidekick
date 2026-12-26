@@ -21,5 +21,6 @@ export function buildDisplay(view, { linkLost = false, error = "" } = {}) {
   const cards = (view?.cards ?? []).map((c) => ({ title: c.title, body: c.summary, tentative: c.confidence === "low" }));
   const notice = error || (linkLost ? "接続が切れました" : view?.error ?? "");
   const checking = view?.status === "processing" && view.checking.length ? `調べ中: ${view.checking.join("、")}` : "";
-  return { cards, notice, status: notice || checking || (cards.length ? "" : view?.topic ?? "") };
+  const topic = !cards.length && view?.topic ? `話題: ${view.topic}` : ""; // 語だけだと、調べている途中に見える
+  return { cards, notice, status: notice || checking || topic };
 }
