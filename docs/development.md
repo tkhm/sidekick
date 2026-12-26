@@ -1,6 +1,6 @@
-# Sidekick グラス開発方針
+# Sidekick 開発方針
 
-[グラス拡張アーキテクチャー](architecture.md)を実装に移すための進め方。構造を決める判断と配置はアーキテクチャー文書に置き、ここには、それを受けた設計仕様、作る順序、確かめ方を書く。起動の手順は [glass/README.md](../../glass/README.md) にある。Even G2 と Rokid の両方で試作する。共通部品を先に作り、実機が要る確認の前までは、各機種の公式シミュレーターで進める。
+[アーキテクチャー](architecture.md)を実装に移すための進め方。構造を決める判断と配置はアーキテクチャー文書に置き、ここには、それを受けた設計仕様、作る順序、確かめ方を書く。アプリの起動は [glass/README.md](../glass/README.md)、サーバーの配備は [worker/README.md](../worker/README.md) にある。Even G2 と Rokid の両方で試作する。共通部品を先に作り、実機が要る確認の前までは、各機種の公式シミュレーターで進める。
 
 ## 方針
 
@@ -8,7 +8,7 @@
 
 - 2機種で同じ処理は、共通部品に1度だけ書く。機種別に書くのは、マイク・描画・操作・保存の接続部分だけにする。
 - コードは Sidekick のリポジトリの中に、共通部品、Even G2、Rokid の3つに分けて置く。サーバーの入口と共通部品を同時に変えられる。
-- 最初の試作は「話した内容から出たカードが、グラスに文字で出る」までにする。画像、G2 の R1 リング、Rokid のカメラ、利用者向けの手順書は後に回す。
+- 最初の試作は「話した内容から出たカードが、グラスに文字で出る」までにする。画像、G2 の R1 リング、Rokid のカメラは後に回す。
 - 模擬構成でも、サーバーと STT は本番と同じものを使う。置き換えるのは、グラス本体（シミュレーター）と音声の入力元だけ。
 - 実機でしか分からないことは、継続動作（ASR-G5）、横目での見え方（ASR-G2）、操作感（UC-G2）、Rokid の通信経路。
 - 各段階の終わりに、アーキテクチャー文書の「6. 現状と次の行動」と、該当する ADR の状態を更新する。
@@ -80,7 +80,7 @@
 
 **要求**（ASR-G7、ADR-G10）：質問への答えと、会話を先に進める事実を選ぶ。
 
-**理由**：Web 版の基準は、名前が出るとその説明を調べるので、料金の目安や手順が並んだ。会話の少し先にある話題を狙う。架空の会話で Web 版の基準と比べ、こちらを採用した。実際の会話での確認は残る。
+**理由**：Web 版の基準は、名前が出るとその説明を調べるので、料金の目安や手順が並んだ。会話の少し先にある話題を狙う。架空の会話で Web 版の基準と比べてこちらを採用し、実際の会話でも役に立つことを確かめた。
 
 | ID | 仕様 | この値・方法の理由 |
 | --- | --- | --- |
@@ -171,7 +171,7 @@
 
 各機種の公式シミュレーターがグラスの代わりをする。Even Hub シミュレーターはデスクトップアプリで、起動した機器のマイクをアプリに渡せ、画面を PNG で書き出せる（[Simulator](https://hub.evenrealities.com/docs/test/simulator)）。Rokid の AIUI には Web シミュレーターがあり、画面の配置と操作を確かめられる（[運用環境](https://open.rokid.com/aiui/guide/runtime/env?version=0.21.0&lang=zh-CN)）。同じシミュレーターを公式の CLI（aix preview）でも開け、Rokid のアカウントは要らない。マイクも使えるので、音声の経路もここで確かめる。
 
-![手元で、本番と同じアプリと STT を組む](../images/glass-mock.svg)
+![手元で、本番と同じアプリと STT を組む](images/mock.svg)
 
 アプリは本番と同じコードを使う。サーバーは、同じ共通ロジックを手元の FastAPI で動かし、Soniox と Claude API は本番と同じものにつなぐ。実機の代わりをするのは、シミュレーターと録音だけ。
 
@@ -182,7 +182,7 @@
 | アプリの実行環境 | iPhone の Even Realities アプリ内の WebView → シミュレーターが開く開発サーバー | グラス上の AIUI → 公式の CLI が開く Web シミュレーター | 継続動作、中断からの復帰、通信先の制限 |
 | 通信 | iPhone の回線 → PC の回線 | スマホの回線か Wi-Fi → PC の回線 | 実際の速さ、WebSocket がスマホの回線を通るか（Rokid） |
 | 操作 | タップ、長押し、スクロール → シミュレーターの操作と自動操作 | タップ、スワイプ → シミュレーターの操作 | 実際の操作感 |
-| サーバー | 自分の Worker（Web 版と同居）→ 手元の Sidekick（FastAPI、8000番） | 同じ | 実際の通信状況 |
+| サーバー | 自分の Worker → 手元の Sidekick（FastAPI、8000番） | 同じ | 実際の通信状況 |
 | STT | Soniox（差し替え可）→ 本番と同じ（開発用のキーに上限を付ける） | 同じ | — |
 
 ### 段階ごとに確かめられること
@@ -211,11 +211,16 @@
 | 9. 2機種の比較 | 同じ録音を流し、カードまでの時間、精度、電池、読みやすさを比べる | どちらを主に使うか、両方を保つかを決められる | まだ |
 | 10. リポジトリの公開 | 手順書だけで立て直してみてから、公開する（UC-G4） | 手順書だけを見て、一から立てられる | まだ |
 
-並行して行うこと：Web 版の画面を消す（5 で困らないことを確かめてから）。
+段階とは別に行うこと：
+
+- Web 版の画面を消す。実際の会話で、グラスとブラウザの確認画面だけで困らないことを確かめてから
+- 重複とみなして省いた理由と文字数を、会話の中身を含めずに記録する。長く切れ目のない発話での取りこぼしは、この記録で原因が分かってから直す（ADR-012）
+- 指標（Analytics Engine）を集計できるか確かめる
+- 配備先で、30分の接続と、Durable Object の使用量を測る（ADR-013）
 
 ## 確かめること
 
-結果しだいで構造が変わるもの（R1〜R3、R5、E1、C1）は、満たさないときの切り替え先をアーキテクチャー文書の 6 に書いてある。
+結果しだいで構造が変わるもの（R1〜R3、R5、E1、C1）は、満たさないときの切り替え先をアーキテクチャー文書の 6 に書いてある。実機で見る細かい項目と、だめなときに直す箇所は、[Even G2](../glass/even/README.md) と [Rokid](../glass/rokid/README.md) の「実機で確かめること」にある。
 
 | ID | 確かめること | 確かめ方 |
 | --- | --- | --- |
@@ -231,36 +236,6 @@
 | C2 | 状態の受け取りに SSE を使えるか | 2機種のシミュレーターでは使えた。残りは実機で試す。使えなければ WebSocket にする |
 | C4 | どの操作に何を割り当てるか | 仮の割り当ては DS-10。実機で使って決める |
 
-## セットアップ手順（下書き）
-
-OSS の利用者が読む README の元になる下書き。段階10で実際に立て直して確かめ、正式な手順にする。Web 版を立ててある人なら、足すのは次の作業だけにする。
-
-**用意するもの**
-
-- Web 版の手順で立てた Sidekick のサーバー（Cloudflare）
-- STT 事業者のアカウントと API キー（既定は Soniox）
-- Even G2 の場合：グラス、Even Realities アプリを入れた iPhone、Even Hub の開発者アカウント
-- Rokid の場合：グラス、Rokid のアプリを入れたスマホ、Rokid のアカウント
-
-**共通の手順**
-
-1. STT の API キーと `GLASS_TOKEN` を、Worker のシークレットに登録する
-2. `/glass/` 以下を Access の対象から外し、デプロイする（手順は [worker/README.md](../../worker/README.md)）
-3. 設定ファイルに、サーバーの URL と STT 事業者を書く
-4. Anthropic と STT 事業者の管理画面で、利用上限を設定する
-
-**Even G2 の手順**
-
-1. Even Hub アプリをビルドする（`app.json` の通信先は、設定ファイルから作られる）
-2. 自分用（Private）ビルドとして Even Hub に登録し、Even Realities アプリの開発者向けの画面から入れる
-3. スマホのブラウザで `/glass/join` を開き、`GLASS_TOKEN` と、グラスに出たコードを入れる
-
-**Rokid の手順**
-
-段階7の判定のあとに書く。AIUI を使う場合は、AIUI Studio でパッケージを作って保存し、スマホの Rokid のアプリの開発者向け設定からグラスに同期する流れになる（[実機での確認](https://open.rokid.com/aiui/guide/debug/real_device_debug?version=0.21.0&lang=zh-CN)）。
-
-費用はすべて、立てた本人の契約で払う。Web 版の費用に、STT の分（Soniox なら1分約0.002ドル）が乗る。
-
 ## 注意点
 
 - どちらのシミュレーターも、公式に実機の代わりにはならないとされている。WebSocket、SSE、通信先の制限の挙動は、シミュレーターで通っても実機でもう一度確かめる。
@@ -268,8 +243,7 @@ OSS の利用者が読む README の元になる下書き。段階10で実際に
 - G2 の WebView 内の音声認識の確認には iPhone の Even Realities アプリが要る。G2 をつながずに Even Hub アプリを開けるなら、実機が届く前に試せる（未確認）。
 - 開発用の STT キーには、事業者側で低い利用上限を付ける。音声を流しっぱなしにしても課金が膨らまないようにするため。
 - 録音した会話は、Web 版と同じくリポジトリの管理外に置く。
-- AIUI のパッケージは Rokid のクラウドに上がる。トークンや API キーを含めない。試作中に使い捨てトークンを含める場合は、上限を低くし、終わったら無効にする。
-- AIUI Studio の「送信」は、ストアの審査への提出になる。自分の実機で試すだけなら押さない（[実機報告](https://qiita.com/ec2_on_aws/items/ba166c19ef07b25f25f6)）。
+- AIUI のパッケージは Rokid のクラウドに上がる。トークンや API キーを含めない。
 - Rokid の代替案（Android アプリ）で録音するときは、音源に `MIC` を使う。`VOICE_RECOGNITION` は、エラーを出さずに無音になる（[実機報告](https://zenn.dev/maruhana/articles/rokid-conversation-support-03)）。
 
 出典：[Simulator](https://hub.evenrealities.com/docs/test/simulator)、[Local Testing](https://hub.evenrealities.com/docs/test/local-testing)、[Getting started](https://hub.evenrealities.com/docs/getting-started/first-app)、[App Submission](https://hub.evenrealities.com/docs/ship/app-submission)、[AIUI の実行環境](https://open.rokid.com/aiui/guide/runtime/env?version=0.21.0&lang=zh-CN)、[AIUI の実機での確認](https://open.rokid.com/aiui/guide/debug/real_device_debug?version=0.21.0&lang=zh-CN)、[AIUI の実機報告](https://qiita.com/ec2_on_aws/items/ba166c19ef07b25f25f6)

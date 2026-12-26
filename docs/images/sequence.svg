@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img" aria-label="グラスからの文字は Web 版と同じ受付に入り、同じ状態が返る">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img" aria-label="話の途中の文字から送り、サーバーの状態を描くだけにする">
   <style>
     svg { --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
     @media (prefers-color-scheme: dark) { svg { --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; } }
@@ -11,7 +11,7 @@
   </style>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="tip" d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="bg" width="760" height="490" rx="12"/>
-  <text class="h" x="24" y="32">グラスからの文字は Web 版と同じ受付に入り、同じ状態が返る</text>
+  <text class="h" x="24" y="32">話の途中の文字から送り、サーバーの状態を描くだけにする</text>
   <line class="life" x1="110" y1="96" x2="110" y2="450"/>
   <rect class="node" x="46" y="52" width="128" height="44" rx="8"/>
   <text class="t m" x="110" y="70.0">グラス</text>
@@ -19,7 +19,7 @@
   <line class="life" x1="250" y1="96" x2="250" y2="450"/>
   <rect class="node hot" x="186" y="52" width="128" height="44" rx="8"/>
   <text class="t m" x="250" y="70.0">グラス用アプリ</text>
-  <text class="s m" x="250" y="88.0">新規</text>
+  <text class="s m" x="250" y="88.0">共通部品</text>
   <line class="life" x1="390" y1="96" x2="390" y2="450"/>
   <rect class="node" x="326" y="52" width="128" height="44" rx="8"/>
   <text class="t m" x="390" y="70.0">STT 事業者</text>
@@ -27,11 +27,11 @@
   <line class="life" x1="530" y1="96" x2="530" y2="450"/>
   <rect class="node hot" x="466" y="52" width="128" height="44" rx="8"/>
   <text class="t m" x="530" y="70.0">グラス用の入口</text>
-  <text class="s m" x="530" y="88.0">新規</text>
+  <text class="s m" x="530" y="88.0">トークン検証</text>
   <line class="life" x1="670" y1="96" x2="670" y2="450"/>
   <rect class="node" x="606" y="52" width="128" height="44" rx="8"/>
   <text class="t m" x="670" y="70.0">Session</text>
-  <text class="s m" x="670" y="88.0">既存</text>
+  <text class="s m" x="670" y="88.0">会話の状態</text>
   <line class="sep" x1="4" y1="186" x2="756" y2="186"/>
   <line class="sep" x1="4" y1="318" x2="756" y2="318"/>
   <line class="sep" x1="4" y1="366" x2="756" y2="366"/>
@@ -63,5 +63,5 @@
   <text class="l m" x="180" y="428">カードを描く</text>
   <rect class="node" x="586" y="330" width="154" height="24" rx="5"/>
   <text class="l m" x="663" y="346">グラス用の基準で判断</text>
-  <text class="s" x="24" y="474">実線 = 要求・送信 / 破線 = 応答・表示 / 色つき = グラス版で新しく作る部品</text>
+  <text class="s" x="24" y="474">実線 = 要求・送信 / 破線 = 応答・表示 / 色つき = グラスだけで使う部品</text>
 </svg>

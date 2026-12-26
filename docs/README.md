@@ -2,12 +2,11 @@
 
 | 文書 | 書くこと |
 | --- | --- |
-| [architecture.md](architecture.md) | Web アプリ版の要求、構造、ADR |
-| [glass/architecture.md](glass/architecture.md) | グラス拡張の要求、構造、ADR。Web 版に足す分だけ |
-| [glass/development.md](glass/development.md) | グラス拡張の設計仕様(具体的な値と方法)、作る順序、確かめること |
+| [architecture.md](architecture.md) | 要求、構造、ADR。グラスとサーバーの全体を1つに書く |
+| [development.md](development.md) | 設計仕様(具体的な値と方法)、作る順序、確かめること |
 | [research/](research/) | 調べた時点の記録。あとから書き換えず、判断が変わったら ADR に書く |
 
-起動と設定の手順は、各フォルダの README(`README.md`、`glass/README.md`、`worker/README.md`)に置く。
+起動と設定の手順は、各フォルダの README に置く。サーバーの配備は `worker/README.md`、グラス用アプリは `glass/README.md`、手元での検証は `glass/VERIFY.md`。同じ手順を2か所に書かず、片方からもう片方を指す。
 
 ## 直し方
 
@@ -22,10 +21,10 @@
 | --- | --- |
 | 要求、部品の分け方、動かす場所、接続先 | アーキテクチャー文書の該当する章と図 |
 | 構造に関わる判断 | ADR を足す。古い ADR は消さず、状態を「置き換え済み」にして新しい ID を書く。ID は振り直さない |
-| グラス用の値(文字数、間隔、上限など)と方法 | `glass/development.md` の設計仕様。値の理由も合わせて見直す |
+| 値(文字数、間隔、上限など)と方法 | `development.md` の設計仕様。値の理由も合わせて見直す |
 | 段階が進んだ、未決事項が決まった | 「6. 現状と次の行動」と、該当する ADR の状態 |
 
-- グラスのことは Web 版の文書に書かず、`glass/` に書く
+- 要求や構造を、機種や画面ごとの文書に分けない。違いは、同じ表や章の中に書く
 - 図は `images/` の SVG。テキストエディターで直せる
 - 会話の中身、個人名、自分の環境の URL や ID は書かない
 
