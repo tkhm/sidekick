@@ -1,6 +1,0 @@
-{
-  // 静的ファイルだけを配信する Worker(コードなし)。iPhone/Mac の音声認識の検証用。確認後は `npx wrangler delete` で消す。
-  "name": "speech-test",
-  "compatibility_date": "2026-11-28",
-  "assets": { "directory": "./public" }
-}
