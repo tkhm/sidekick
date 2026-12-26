@@ -4,6 +4,6 @@
   "license": "MIT",
   "description": "Sidekick の Cloudflare Worker",
   "devDependencies": {
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.177.0"
   }
 }
