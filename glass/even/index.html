@@ -16,12 +16,13 @@
 <div id="controls" hidden>
   <button id="toggle" type="button">聞き取りの停止・再開</button><button id="reset" type="button">新しい会話</button>
 </div>
-<p id="pairing" hidden>サービス提供者から届いた招待リンクを開き、このコードを入れてください。自分で立てたサーバーでは、招待リンクの代わりに、サーバーの /glass/join を開きます。登録できると、自動で始まります。</p>
+<p id="pairing" hidden>サービス提供者から届いた招待リンクをそのまま開き、このコードを入れてください。登録できると、自動で始まります。</p>
 <h2>音声と文字の送り先</h2>
 <p>聞き取り中は、マイクの音声が Soniox に、文字にした会話が Claude(Anthropic)に送られます。会話の相手や周りの人の声も含みます。相手に伝えてから使ってください。</p>
 <p>グラスに出たカードは、このスマホの中にだけ保存され、7日たつと、次にアプリを開いたときに消えます。</p>
 <details id="manual">
-<summary>トークンを直接入れる(手元のサーバーで試すとき)</summary>
+<summary>自分で立てたサーバーで使うとき</summary>
+<p>招待リンクの代わりに、サーバーの /glass/join を開き、GLASS_TOKEN とコードを入れます。手元のサーバーで試すときは、ここにトークンを直接入れます。</p>
 <form id="setup">
   <label>グラス用トークン(サーバーの GLASS_TOKEN と同じもの) <input id="token" type="password" autocomplete="off" minlength="24" required></label>
   <button>保存してつなぐ</button>
