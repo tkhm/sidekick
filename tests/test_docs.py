@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FILES = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, text=True).splitlines()
 FILES = [f for f in FILES if (ROOT / f).is_file()]
 TEXT = {f: (ROOT / f).read_text(encoding="utf-8") for f in FILES
-        if f.endswith((".md", ".py", ".js", ".mjs", ".jsonc")) and "spikes/" not in f}
+        if f.endswith((".md", ".py", ".js", ".mjs", ".jsonc"))}
 MD = {f: t for f, t in TEXT.items() if f.endswith(".md")}
 DESIGN = {f: MD[f] for f in ("docs/architecture.md", "docs/glass/architecture.md", "docs/glass/development.md")}
 CODE = "\n".join(t for f, t in TEXT.items() if not f.endswith(".md") and f != "tests/test_docs.py")

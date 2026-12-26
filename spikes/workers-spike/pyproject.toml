@@ -1,8 +1,0 @@
-[project]
-name = "workers-spike"
-version = "0.0.1"
-requires-python = ">=3.12"
-dependencies = ["anthropic==2.14.0"]
-
-[dependency-groups]
-dev = ["workers-py"]
