@@ -10,7 +10,9 @@ const sim = process.argv.includes("--sim");
 const out = at(sim ? "out/sim/" : "out/app/");
 
 const config = JSON.parse(readFileSync(at(existsSync(at("../config.json")) ? "../config.json" : "../config.example.json"), "utf8"));
-if (sim && !process.argv.includes("--pair")) {
+const pairing = process.argv.includes("--pair");
+if (sim && pairing) config.serverUrl = config.serverUrl.replace(/:8000\/?$/, ":8788"); // 登録があるのは Worker 版だけ(worker/local.py)
+if (sim && !pairing) {
   const env = existsSync(at("../../.env")) ? readFileSync(at("../../.env"), "utf8") : "";
   config.token = process.env.GLASS_TOKEN || env.match(/^GLASS_TOKEN=["']?([^"'\s#]+)/m)?.[1];
   if (!config.token) throw new Error(".env に GLASS_TOKEN がない");

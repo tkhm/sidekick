@@ -39,9 +39,8 @@ Raspberry Pi 1台で足りる(64 bit の Raspberry Pi OS、bookworm 以降)。�
 
 **コードでの登録を試す**。登録があるのは Worker 版だけで、ローカル版(`uv run sidekick`)では、トークンだけを使う。
 
-1. Worker 版を手元で起動し、招待を作る(`../../worker/README.md` の「ローカルで試す」)。
-2. `glass/config.json` の `serverUrl` を `http://127.0.0.1:8788` にする。
-3. `npm start -- --pair` で起動する。`.env` のトークンを使わず、グラスとスマホの画面にコードを出す。
+1. リポジトリの一番上で `uv run python worker/local.py` を実行し、`http://localhost:8788/admin` で招待を作る。
+2. `npm start -- --pair` で起動する。`.env` のトークンを使わず、グラスとスマホの画面にコードを出す。設定のサーバーがローカル版(8000番)なら、Worker 版(8788番)につなぎ替える。
 
 **自動で確かめる**(費用なし)。`npm run check` は、アプリ、公式シミュレーター、モックのサーバーを起動し、登録、マイクの音声が届いてからカードが出るまで、操作を確かめる。登録の応答と音声認識は偽物で、マイクは要る(無音でもよい)。画面は `dist/check/*.png` に残る。
 

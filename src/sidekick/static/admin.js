@@ -32,7 +32,7 @@ function showInvite(name, invite) {
 }
 
 function userView(u) {
-  const limit = el("input", { type: "number", min: 1, max: 1000, step: 1, value: u.limit_usd });
+  const limit = el("input", { type: "number", min: 0.01, max: 1000, step: 0.01, value: u.limit_usd });
   const update = (stopped) => act(() => call("update_user", { user: u.id, limit_usd: Number(limit.value), stopped }));
   const button = (text, onclick) => el("button", { type: "button", textContent: text, onclick });
   const { searches, tokens_in, tokens_out, stt_sec } = u.usage;

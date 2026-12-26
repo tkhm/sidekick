@@ -72,6 +72,8 @@ def test_key_limiter_and_response():
     lim.take()
     fails(400, "stt_provider", stt_key_request, "other", "k")
     fails(503, "stt_not_configured", stt_key_request, "soniox", "")
+    assert stt_key_request("soniox", "k")[2]["max_session_duration_seconds"] == 600
+    assert stt_key_request("soniox", "k", 60)[2]["max_session_duration_seconds"] == 60
     fails(502, "stt_auth", read_stt_key, "soniox", 401, {"error_message": "x"})
     fails(502, "stt_upstream", read_stt_key, "soniox", 0, None)
 

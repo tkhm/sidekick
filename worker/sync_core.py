@@ -2,7 +2,7 @@
 
 wrangler は、`main` の隣の .py しかバンドルしない(シンボリックリンクは辿らない)ので、dev/deploy の前に必ず実行する。
 FastAPI の入口(app.py)は、Worker には要らないので、コピーしない。
-画面のファイルは `assets/` に集める(Web 版の画面、管理画面、登録ページ、擬似グラスの確認画面)。
+画面のファイルは `assets/` に集める(Web 版の画面、管理画面、登録ページ、ブラウザの確認画面)。
 使い方: uv run python worker/sync_core.py
 """
 import shutil
