@@ -103,7 +103,7 @@ app.resume();            // アプリが裏から戻ったとき
 app.setDeviceError(text); // マイクの異常などを状態の行に出す。"" で消す
 ```
 
-`createSidekick` に `stateText`(`connecting`・`listening`・`stopped` の文)を渡すと、状態の行に聞き取りの状態も出る。
+`createSidekick` に `stateText`(`connecting`・`listening`・`stopped` の文)を渡すと、状態の行に聞き取りの状態も出る。`onUnauthorized` は、トークンが使えないと分かったとき(401)に1回だけ呼ばれる。ここで登録に戻る。
 
 | つなぐもの | Even G2 | Rokid(AIUI) |
 |---|---|---|
@@ -111,7 +111,7 @@ app.setDeviceError(text); // マイクの異常などを状態の行に出す。
 | `onFrame` → 描画(行分けは済んでいる) | テキストのコンテナ。状態の行だけ `textColor` で暗くする | `text`。状態の行だけ不透明度を下げる(`rokid/app/pages/index/index.ink`) |
 | 登録 → `pair`(`common/pair.js`)。コードを画面に出し、返ったトークンを保存する | 初回と、401 のとき | 初回と、401 のとき |
 | 操作 → `newConversation` | メニュー(タップのあとに長押し) | タップ、スワイプ |
-| トークンの保存 | `bridge.setLocalStorage` | アプリを開くときの引数で渡し、`localStorage` に保存する |
+| トークンの保存 | `bridge.setLocalStorage`。スマホの画面で、直接入れることもできる | アプリを開くときの引数で渡し、`localStorage` に保存する |
 | `platform.openEvents` | `XMLHttpRequest`(`even/events.js`)。既定の `fetch` は、Linux のシミュレーターで表示が遅れる | 既定の `openFetchEvents` に、打ち切りの時間を延ばす設定を渡す |
 | 復帰 → `resume` | 音声が途切れて、戻ったとき | 画面が再び点いたとき |
 

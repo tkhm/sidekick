@@ -8,25 +8,31 @@ const TOKEN_KEY = "glassToken";
 const $ = (id) => document.getElementById(id);
 
 const bridge = await waitForEvenAppBridge();
-const app = createEvenApp({ bridge, config, onState: (text) => { $("state").textContent = text; } });
+const saveToken = (token) => bridge.setLocalStorage(TOKEN_KEY, token);
+const app = createEvenApp({
+  bridge, config, saveToken,
+  onState(text) { $("state").textContent = text; },
+  onMode(mode) {
+    $("controls").hidden = mode !== "connected";
+    $("pairing").hidden = mode !== "pairing";
+    $("manual").open = mode === "token";
+  },
+});
 document.addEventListener("visibilitychange", app.checkMic);
 
 $("toggle").addEventListener("click", app.toggle);
 $("reset").addEventListener("click", app.newConversation);
 $("setup").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await connect($("token").value.trim());
-});
-
-async function connect(token) {
-  await bridge.setLocalStorage(TOKEN_KEY, token);
+  const token = $("token").value.trim();
   $("token").value = "";
-  $("controls").hidden = false;
+  await saveToken(token);
   await app.connect(token);
-}
+});
 
 await app.open();
 // 開発用: start.mjs は、トークンを URL の # のあとに付けて開く(# のあとは、サーバーに送られない)
 const given = new URLSearchParams(location.hash.slice(1)).get("token");
 const token = given || (await bridge.getLocalStorage(TOKEN_KEY));
-if (token) await connect(token);
+if (given) await saveToken(given);
+await (token ? app.connect(token) : app.register());
