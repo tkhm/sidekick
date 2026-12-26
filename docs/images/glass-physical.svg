@@ -36,7 +36,7 @@
   <text class="t" x="24" y="216">② シミュレーター（Even G2 の場合）</text>
   <rect class="node" x="24" y="228" width="176" height="72" rx="8"/>
   <text class="t m" x="112" y="251.5">Raspberry Pi</text>
-  <text class="s m" x="112" y="269.5">127.0.0.1:5173</text>
+  <text class="s m" x="112" y="269.5">127.0.0.1:5174</text>
   <text class="s m" x="112" y="286.5">渡すのは G2 用アプリ</text>
   <rect class="node hot" x="264" y="228" width="236" height="72" rx="8"/>
   <text class="t m" x="382" y="251.5">Even Hub シミュレーター</text>
@@ -88,5 +88,5 @@
   <text class="s m" x="382" y="494.0">マイク、表示、操作</text>
   <text class="s" x="24" y="660">破線 = アプリを渡す / 実線 = 会話中の文字と状態 / 色つき = すぐ上の段から替わるもの</text>
   <text class="s" x="24" y="682">どの段でも、音声はアプリから Soniox に直接届き、判定と検索はサーバーから Claude API に頼む</text>
-  <text class="s" x="24" y="704">①と②は Raspberry Pi 1台で完結する。画面とマイクも Pi につなぐ</text>
+  <text class="s" x="24" y="704">①と②は Raspberry Pi 1台で完結する。②の Rokid は、次の図にある</text>
 </svg>

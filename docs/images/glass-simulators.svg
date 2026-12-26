@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 590" role="img" aria-label="アプリを動かす場所が、Even は Pi、Rokid はブラウザを開いた機器になる">
+  <style>
+    svg { --panel:#ffffff; --fg:#14212a; --mut:#566771; --line:#c9d4d9; --acc:#0b6f8f; --acc-bg:#e3f2f7; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --panel:#162229; --fg:#e3ebee; --mut:#93a6af; --line:#2a3a44; --acc:#55c4e2; --acc-bg:#143645; } }
+    .bg { fill:var(--panel); } .zone { fill:none; stroke:var(--line); stroke-width:1.4; }
+    .node { fill:var(--panel); stroke:var(--fg); stroke-width:1.3; } .hot { fill:var(--acc-bg); stroke:var(--acc); stroke-width:1.8; }
+    .h { fill:var(--fg); font-size:15px; font-weight:600; } .t { fill:var(--fg); font-size:13px; font-weight:600; }
+    .s { fill:var(--mut); font-size:11.5px; } .z { fill:var(--mut); font-size:11.5px; font-weight:600; } .l { fill:var(--fg); font-size:11.5px; }
+    .ar { fill:none; stroke:var(--fg); stroke-width:1.3; } .dash { stroke-dasharray:5 4; } .life { stroke:var(--line); stroke-width:1.3; stroke-dasharray:3 5; } .sep { stroke:var(--line); }
+    .m { text-anchor:middle; } .e { text-anchor:end; } .tip { fill:var(--fg); }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="tip" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="760" height="590" rx="12"/>
+  <text class="h" x="24" y="32">アプリを動かす場所が、Even は Pi、Rokid はブラウザを開いた機器になる</text>
+  <text class="t" x="24" y="62">Even G2：デスクトップアプリ</text>
+  <rect class="zone" x="24" y="74" width="712" height="212" rx="10"/>
+  <text class="z" x="40" y="96">Raspberry Pi（画面とマイクも Pi につなぐ）</text>
+  <rect class="zone" x="40" y="108" width="452" height="162" rx="10"/>
+  <text class="z" x="56" y="130">Even Hub シミュレーター</text>
+  <rect class="node hot" x="56" y="144" width="184" height="72" rx="8"/>
+  <text class="t m" x="148.0" y="167.5">スマホの役（WebView）</text>
+  <text class="s m" x="148.0" y="185.5">グラス用アプリが動く</text>
+  <text class="s m" x="148.0" y="202.5">iPhone の中と同じ役割</text>
+  <rect class="node" x="296" y="144" width="180" height="72" rx="8"/>
+  <text class="t m" x="386.0" y="167.5">グラスの役</text>
+  <text class="s m" x="386.0" y="185.5">表示と操作だけ</text>
+  <text class="s m" x="386.0" y="202.5">アプリは動かない</text>
+  <path class="ar" d="M240 180H294" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="s m" x="267" y="173">SDK</text>
+  <text class="l" x="56" y="246">マイクは Pi のもの。音声は SDK がアプリに渡す</text>
+  <rect class="node" x="560" y="108" width="160" height="72" rx="8"/>
+  <text class="t m" x="640.0" y="139.5">アプリの届け元</text>
+  <text class="s m" x="640.0" y="157.5">127.0.0.1:5174</text>
+  <rect class="node" x="560" y="198" width="160" height="72" rx="8"/>
+  <text class="t m" x="640.0" y="229.5">サーバー</text>
+  <text class="s m" x="640.0" y="247.5">127.0.0.1:8000</text>
+  <path class="ar dash" d="M560 144H494" marker-end="url(#a)"/>
+  <path class="ar" d="M494 234H558" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="t" x="24" y="322">Rokid：ブラウザの中</text>
+  <rect class="zone" x="24" y="334" width="484" height="190" rx="10"/>
+  <text class="z" x="40" y="356">ブラウザを開いた機器（Raspberry Pi か、手元の PC）</text>
+  <rect class="zone" x="40" y="368" width="452" height="140" rx="10"/>
+  <text class="z" x="56" y="390">ブラウザで開いた Web シミュレーター</text>
+  <rect class="node hot" x="56" y="402" width="420" height="72" rx="8"/>
+  <text class="t m" x="266.0" y="425.5">グラスの役（AIUI）</text>
+  <text class="s m" x="266.0" y="443.5">グラス用アプリがこの中で動き、表示と操作も受け持つ</text>
+  <text class="s m" x="266.0" y="460.5">スマホの役はない</text>
+  <text class="l" x="56" y="494">マイクは、ブラウザを開いた機器のもの</text>
+  <rect class="zone" x="544" y="334" width="192" height="190" rx="10"/>
+  <text class="z" x="560" y="356">Raspberry Pi</text>
+  <rect class="node" x="560" y="366" width="160" height="72" rx="8"/>
+  <text class="t m" x="640.0" y="397.5">アプリの届け元</text>
+  <text class="s m" x="640.0" y="415.5">127.0.0.1、番号は毎回変わる</text>
+  <rect class="node" x="560" y="446" width="160" height="72" rx="8"/>
+  <text class="t m" x="640.0" y="477.5">サーバー</text>
+  <text class="s m" x="640.0" y="495.5">127.0.0.1:8000</text>
+  <path class="ar dash" d="M560 402H494" marker-end="url(#a)"/>
+  <path class="ar" d="M494 482H558" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="s" x="24" y="550">破線 = アプリを渡す / 実線 = 会話中のやりとり / 色つき = アプリのコードが動く場所</text>
+  <text class="s" x="24" y="572">どちらも、音声はサーバーを通らず、アプリから本物の Soniox に直接届く</text>
+</svg>
