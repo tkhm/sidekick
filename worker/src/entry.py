@@ -332,7 +332,7 @@ class AEMetrics:
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         env = self.env
-        if str(getattr(env, "KILL_SWITCH", "") or "") == "1":  # 緊急停止(費用・不正の対処。ダッシュボードで変数を入れる)
+        if str(getattr(env, "KILL_SWITCH", "") or "") == "1":  # 緊急停止(費用・不正の対処。入れ方は worker/README.md)
             return Response("停止中", status=503)
         path = urlparse(request.url).path
         if path.startswith("/glass/") and glass_open(env):
