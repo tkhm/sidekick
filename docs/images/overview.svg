@@ -50,8 +50,8 @@
   <text class="s" x="212" y="262.5">Rokid はグラスで動く</text>
   <rect class="node" x="402" y="204" width="156" height="72" rx="8"/>
   <text class="t" x="414" y="227.5">Sidekick</text>
-  <text class="s" x="414" y="245.5">Web 版と同じ Session</text>
-  <text class="s" x="414" y="262.5">＋グラス用の入口</text>
+  <text class="s" x="414" y="245.5">会話の状態と判断</text>
+  <text class="s" x="414" y="262.5">グラス用の入口</text>
   <rect class="node" x="600" y="84" width="136" height="72" rx="8"/>
   <text class="t" x="612" y="107.5">STT 事業者</text>
   <text class="s" x="612" y="125.5">既定は Soniox</text>
@@ -64,5 +64,5 @@
   <text class="s" x="612" y="364.0">サムネイルの取得</text>
   <text class="s" x="24" y="414">実線 = 声・音声・文字の流れ / 破線 = 利用者に返す表示</text>
   <rect class="node hot" x="24" y="426" width="16" height="10" rx="2"/>
-  <text class="s" x="48" y="435">色つき = グラス版で新しく作るもの</text>
+  <text class="s" x="48" y="435">色つき = 機種ごとに作るアプリ</text>
 </svg>

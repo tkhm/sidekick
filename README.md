@@ -5,19 +5,9 @@
 
 ![会話が進むにつれて、調べた情報がスマートグラスの画面に出る見本](docs/demo-glass.gif)
 
-スマートグラス(Even G2)に出したときの見本。会話も応答も台本で、調べる時間は Web 版の実測の平均(約4.5秒)に合わせてある。グラス用は試作中で、実機ではまだ動かしていない(`glass/README.md`)。
+スマートグラス(Even G2)に出したときの見本。会話も応答も台本で、調べる時間は実測の平均(約4.5秒)に合わせてある。
 
-設計は [docs/architecture.md](docs/architecture.md)(要求・ASR・モデル・ADR)。設計判断の理由は、そこの ADR に書いてある。グラス用の設計は [docs/glass/architecture.md](docs/glass/architecture.md)。`experiments/` は、実験用のスクリプトと評価データ(詳しくは `experiments/README.md`)。
-
-## 動かす
-
-```
-cp .env.example .env     # ANTHROPIC_API_KEY を入れる(.env は Git に入らない)
-uv run sidekick          # http://127.0.0.1:8000
-```
-
-マイクは、`localhost` か HTTPS でのみ使える。Chrome か Safari で使う(Firefox は音声認識に非対応)。
-別の端末から使うときは、SSH トンネル(`ssh -L 8000:localhost:8000 <ホスト>`)が簡単。
+Even G2 と Rokid Glasses の2機種で試作中。公式シミュレーターでは動き、実機ではまだ動かしていない。
 
 ## グラスで使い始める(試作中)
 
@@ -29,9 +19,29 @@ uv run sidekick          # http://127.0.0.1:8000
 
 ![招待を作り、グラスに出たコードをスマホで入れると、グラスが聞き取り中に変わる](docs/demo-signup.gif)
 
-管理画面、登録ページ、Even G2 のアプリを、手元のサーバーで実際に動かして撮った。グラスの画面は、実機ではなく寸法を合わせた再現。サーバーの用意は `worker/README.md`、手元での試し方は `glass/VERIFY.md` にある。
+管理画面、登録ページ、Even G2 のアプリを、手元のサーバーで実際に動かして撮った。グラスの画面は、実機ではなく寸法を合わせた再現。サーバーの用意は `worker/README.md`、手元での試し方は `glass/README.md` にある。
 
-## 画面
+## 読む場所
+
+| したいこと | 場所 |
+|---|---|
+| 設計と、その理由を知る | [docs/architecture.md](docs/architecture.md)。具体的な値と作る順序は [docs/development.md](docs/development.md) |
+| グラスのアプリを動かす | [glass/README.md](glass/README.md) |
+| サーバーを Cloudflare に置く | [worker/README.md](worker/README.md) |
+| 手元で、本物の音声認識と Claude を通して確かめる | [glass/VERIFY.md](glass/VERIFY.md) |
+| 判定やカードの基準を変えて比べる | [experiments/README.md](experiments/README.md) |
+
+## Web 版の画面を動かす
+
+グラスより先に作った、ブラウザだけで使う画面。いまはグラスが主で、今後消す予定。
+
+```
+cp .env.example .env     # ANTHROPIC_API_KEY を入れる(.env は Git に入らない)
+uv run sidekick          # http://127.0.0.1:8000
+```
+
+マイクは、`localhost` か HTTPS でのみ使える。Chrome か Safari で使う(Firefox は音声認識に非対応)。
+別の端末から使うときは、SSH トンネル(`ssh -L 8000:localhost:8000 <ホスト>`)が簡単。
 
 | URL | 用途 |
 |---|---|
@@ -41,23 +51,10 @@ uv run sidekick          # http://127.0.0.1:8000
 
 ## 構成
 
-- `src/sidekick/app.py`: Session(発話の受付、解析を起こす条件、重複の除去、カードの統合)、API、SSE
-- `src/sidekick/llm.py`: 判定(検索なし) → 調査(検索あり)。プロンプトもここ
-- `src/sidekick/images.py`: カードの画像(og:image)の取得
-- `src/sidekick/static/`: 画面(素の HTML/JS)
-
-## 実験と評価
-
-| 道具 | 用途 |
-|---|---|
-| `experiments/` | 実験用のスクリプトと評価データ。個人の実験ノートは Git に入れない(`experiments/README.md`) |
-| `experiments/traces/` | 試験の記録(自動保存。会話の文字を含むので Git 管理外) |
-| `scripts/summarize_trace.py <trace>` | 回数・費用・遅れの集計(会話の文字を含まない) |
-| `experiments/replay.py <trace> "<メモ>" [倍速]` | 保存した入力を、元のタイミングで再生して、設計の前後を比べる |
-| `experiments/eval_triage.py` | 判定の評価(調べるべき/調べない会話の正解率)。基準を変えたら回す |
-| `experiments/bench_research.py` | 調査の設定比較 |
-
-判定の基準を調整するときは、**検索しすぎとしなさすぎの両方**を、評価セットと、保存した2つの実入力の再生で確認する。
+- `src/sidekick/`: サーバー。`session.py`(会話の状態、解析を起こす条件、カードの統合)、`dedupe.py`(検索語の重複の除去)、`llm.py`(判定と調査、プロンプト)、`glass_llm.py`(グラス用のカードの基準)、`accounts.py`(利用者の登録と上限)
+- `src/sidekick/app.py`: 手元で動かすときの入口(FastAPI)。`static/` は Web 版の画面
+- `worker/`: Cloudflare で動かすときの入口
+- `glass/`: グラス用アプリ。2機種の共通部品、機種別のアプリ、ブラウザの確認画面
 
 ## 主な設定(環境変数)
 

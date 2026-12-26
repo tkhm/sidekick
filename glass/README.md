@@ -8,8 +8,8 @@ Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共�
 | `common/` | 共通部品(素の JS、依存なし)。入口は `sidekick.js` の `createSidekick` |
 | `rokid/` | Rokid Glasses 用の AIUI アプリ。[動かし方と、実機で確かめること](rokid/README.md) |
 | `demo/` | デモ動画の撮影。台本の会話を再生し、グラスの画面の変化を MP4 と GIF にする |
-| `check/` | 確認画面。マイク、録音、文字のどれかを入れて、カードが出るまでを見る |
-| `VERIFY.md` | 配備や実機の前に、手元で確かめること。手順と合格の目安 |
+| `check/` | ブラウザの確認画面。マイク、録音、文字のどれかを入れて、カードが出るまでを見る |
+| `VERIFY.md` | 手元で確かめること。手順と合格の目安 |
 | `test/` | 共通部品のテスト。`npm test`(費用なし) |
 | `../src/sidekick/glass_llm.py` | カードに何を出すかの基準とプロンプト |
 | `../src/sidekick/glass.py` | サーバーの入口の共通部分。ローカル版は `glass_app.py`、Worker 版は `worker/src/entry.py` がつなぐ |
@@ -26,9 +26,28 @@ Sidekick を Even G2 と Rokid Glasses で使うための部品。2機種で共�
 
 Even G2 のアプリは、グラスに出たカードと出典を、本人のスマホの中に7日間残す(`even/README.md` の「カードをあとで見る」)。Rokid には残らない。
 
+## サーバーの種類とつなぎ方
+
+つなぎ方は、機種や画面ではなく、サーバーで決まる。Even G2、Rokid、ブラウザの確認画面のどれでも同じ。`GLASS_TOKEN` は確認画面だけのものではなく、招待を使わないサーバーの合言葉。
+
+| | ローカル版 | 手元の Worker 版 | 配備先、招待制 | 配備先、1人用 |
+|---|---|---|---|---|
+| 使う場面 | シミュレーターで試す | 登録と上限を試す | 知り合いやベータ登録した人が使う | 自分だけが使う |
+| 起動 | `uv run sidekick` | `uv run python worker/local.py` | `worker/README.md` | `worker/README.md` |
+| 設定 | `GLASS_TOKEN` | 要らない(招待制で動く) | `GLASS_INVITE=1` | `GLASS_TOKEN` |
+| つなぎ方 | `GLASS_TOKEN` をアプリに渡す | 招待リンクを開き、グラスに出た8文字のコードを入れる | 左と同じ | `/glass/join` を開き、`GLASS_TOKEN` とコードを入れる。`GLASS_TOKEN` をアプリに直接渡してもよい |
+| 月の上限 | なし | 1人ごとと全体 | 1人ごとと全体 | 全体 |
+| 端末を止める | `GLASS_TOKEN` を変える | 管理画面 `/admin` | 管理画面 `/admin` | `GLASS_TOKEN` を変える。すべての端末が止まる |
+
+配備先に `GLASS_TOKEN` と `GLASS_INVITE` の両方を入れると、1人用になる。招待制のサーバーには `GLASS_TOKEN` を入れない。どちらもなければ、グラス用の入口は開かない。
+
+Worker 版は、ブラウザの確認画面も `/glass/check/` で配信する。「コードで登録」を押すと、グラスの端末と同じ手順で登録できる。
+
 ## ブラウザで動かす
 
-1. リポジトリの `.env` に足す。`GLASS_TOKEN` がなければ、グラス用の入口は開かない。
+ローカル版のサーバーと、ブラウザの確認画面を使う。
+
+1. リポジトリの `.env` に足す。
    ```
    GLASS_TOKEN=(24文字以上の乱数。openssl rand -hex 24 など)
    SONIOX_API_KEY=(Soniox のキー。文字で送るだけなら、なくてよい)
@@ -62,23 +81,6 @@ Even G2 と Rokid のどちらの画面で見るかは、画面の上で切り�
 uv run --env-file .env python experiments/eval_glass_cards.py
 uv run --env-file .env python experiments/eval_glass_cards.py --trace experiments/traces/<ファイル>.json   # 保存した会話で比べる
 ```
-
-## Worker で使う
-
-使い方は2つある。コードは同じで、設定で決まる。どちらも設定しなければ、グラス用の入口は開かない。
-
-| | 招待制(知り合いやベータ登録した人が使う) | 1人用(自分のサーバーを立てる) |
-|---|---|---|
-| 設定 | `GLASS_INVITE=1` | `GLASS_TOKEN`。両方あれば、こちらになる |
-| 端末の登録 | サービス提供者が送る招待リンクを開き、グラスに出た8文字のコードを入れる | `/glass/join` を開き、`GLASS_TOKEN` とコードを入れる |
-| 使える量 | 1人ごとの月の上限と、全体の月の上限 | 全体の月の上限 |
-| 端末を止める | 管理画面 `/admin` で、端末か利用者ごと | `GLASS_TOKEN` を変える。すべての端末が止まる |
-
-設定の手順は `worker/README.md` にある。1人用では、`GLASS_TOKEN` をそのまま接続に使うこともできる(シミュレーターや手元の確認用)。
-
-Worker は、ブラウザの確認画面も `/glass/check/` で配信する。「コードで登録」を押すと、グラスの端末と同じ手順で登録できる。
-
-ローカル版(`uv run sidekick`)には、コードでの登録と月の上限がない。`GLASS_TOKEN` だけで使う。
 
 ## 入口の仕様
 
@@ -171,15 +173,3 @@ node signup.mjs                  # out/signup.mp4 と out/signup.gif
 会話を変えるときは、`script.json` の `lines` を書き換える(`at` は話し始めの秒数)。実在の人の会話や、個人情報を入れない。見本では、`views` の応答と時刻も合わせて直す。調べ始め(`processing`)からカードまでは、Web 版の実測の平均に合わせて4.5秒にしてある。速く見せるために縮めない。
 
 リポジトリの README のトップには、`docs/demo-glass.gif` を、「グラスで使い始める」には、登録の流れの `docs/demo-signup.gif` を載せている。差し替えるときは、撮った GIF を同じ名前で上書きし、README の説明も合わせて直す(実際の応答で撮ったら、台本だという説明を外す)。10MB を超えるなら、`video.mjs` の `GIF_WIDTH` を下げるか、台本を短くする。MP4 は、GitHub の編集画面に置いて添付にする(10MB まで。有料プランのリポジトリは100MB まで)。
-
-## 実機が届いたら見る箇所
-
-| 確かめること | だめなときに直す箇所 |
-|---|---|
-| 文字の大きさと行数が、横目で読めるか。行の右端が欠けたり、余分に折り返したりしないか | `layout.js` の `SCREENS`(幅、行数、文字の大きさ)。Rokid の半角の幅は見積もりなので、先に見る |
-| 状態の配信(SSE)が続くか | `platform.openEvents`。逐次受信できなければ、サーバーに WebSocket の入口を足す |
-| STT の WebSocket がつながるか(Rokid はスマホの回線) | `platform.WebSocket`。つながらなければ、Rokid は代替案(Android アプリ) |
-| スマホをロックしたまま、短い会話(仮に5分)の間続くか。止まっても、1操作で再開できるか | 復帰の処理(`resume`)。どちらもできなければ、使い方か構成を見直す |
-| 10分ごとの一時キーの切り替えで、話が欠けないか | `stt.js` の `expired` の処理。欠けるなら、切れる前に次をつなぐ |
-| 発話の切れ目と、暫定の文字の間隔が合うか | `soniox.js` の開始メッセージ、`utterance.js` の先頭の定数 |
-| グラスのマイクの音で、認識の精度が足りるか | `soniox.js` の設定。足りなければ、事業者を足す(`stt.js` の `PROVIDERS` と `glass.py`) |

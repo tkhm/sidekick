@@ -52,7 +52,7 @@ Rokid の公式の CLI(`aix preview`)を使う。Rokid のアカウントは要�
 
 どちらでも、1は先に済ませる。画面は、既定では20秒で消えるという報告がある。グラスの設定で延ばせる。
 
-1. サーバーを https で公開し、`glass/config.json` の `serverUrl` に書く。公式の文書では、グラスからの通信は HTTPS が必須で、家の中の LAN への直接の通信は対応していない。
+1. サーバーを https で公開し(`../../worker/README.md`)、`glass/config.json` の `serverUrl` に書く。公式の文書では、グラスからの通信は HTTPS が必須で、家の中の LAN への直接の通信は対応していない。
 2. 組み立てて、ADB で入れる。
    ```
    npm run build
@@ -87,6 +87,7 @@ npx aix launch-page out/app --params-file token.json
 |---|---|
 | Soniox の WebSocket が、Wi-Fi なし(スマホの回線)でつながるか | 直せない。Android アプリの案に切り替える |
 | `far-field` を選べるか。会話の相手の声まで聞き取れるか。選ばれた集音は、起動時のログに出る | `mic.js` の `MODES` の順番 |
+| グラスのマイクの音で、認識の精度が足りるか。発話の切れ目が合うか | `../common/soniox.js`、`../common/utterance.js` の先頭の定数。足りなければ、事業者を足す(`../common/stt.js` の `PROVIDERS`) |
 | 録音の周波数と、断片が届く間隔 | 16 kHz 未満なら `pcm.js`。間隔は `mic.js` の `CHUNK_MS` |
 | 状態の配信が、5秒を超えて続くか | `index.ink` の `openEvents` |
 | 画面が自動で消えるか。消えると聞き取りが止まるか。戻ると再開するか | `index.ink` の `onHide`。消えても聞き続けられるなら、止める処理を外す |

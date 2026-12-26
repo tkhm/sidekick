@@ -76,7 +76,9 @@ Raspberry Pi 1台で足りる(64 bit の Raspberry Pi OS、bookworm 以降)。�
 
 ## 実機に入れる
 
-1. サーバーを Cloudflare に立てる(`../README.md` の「Worker で使う」)。
+Even Hub の開発者アカウントと、Even Realities アプリを入れた iPhone が要る。
+
+1. サーバーを Cloudflare に立てる(`../../worker/README.md`)。
 2. `glass/config.json` に書く。`evenPackageId` は、Even Hub の中で重ならない自分用の ID にする(小文字と数字を、点で区切る)。
    ```json
    { "serverUrl": "https://sidekick.example.com", "sttProvider": "soniox", "languages": ["ja"], "evenPackageId": "com.example.sidekick" }
@@ -107,7 +109,7 @@ Raspberry Pi 1台で足りる(64 bit の Raspberry Pi OS、bookworm 以降)。�
 | 状態の行の明るさが、見えて、邪魔にならないか | `app.js` の `STATUS_COLOR`(0〜4) |
 | メニューを開く操作で、タップも一緒に届くか。操作が覚えやすいか | `app.js` の `onEvent` |
 | ダブルタップで終了の確認が出て、やめれば聞き取りが続くか。シミュレーターでは確認が出ず、すぐ終わった | `app.js` の `onEvent` |
-| グラスのマイクの音で、認識の精度が足りるか | `../common/soniox.js` |
+| グラスのマイクの音で、認識の精度が足りるか。発話の切れ目が合うか | `../common/soniox.js`、`../common/utterance.js` の先頭の定数。足りなければ、事業者を足す(`../common/stt.js` の `PROVIDERS`) |
 | 登録中に、同じスマホのブラウザで招待リンクを開いて戻っても、登録が済むか。コードが変わっていないか | `../common/pair.js`。裏で止まるなら、待っているトークンを保存し、戻ったときに続ける |
 | アプリを閉じて開き直しても、トークンとカードの記録が残るか。カードが200件近くでも保存できるか(量の上限は公式文書にない) | `main.js`(`bridge.setLocalStorage`)、`history.js` の `MAX_CARDS` |
 | 出典のリンクが、外のブラウザで開くか。開かないなら、URL のコピーが効くか。リンクを押しても、この画面が替わらず、聞き取りが続くか | `history-view.js` |

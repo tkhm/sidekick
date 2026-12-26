@@ -9,7 +9,7 @@ FILES = [f for f in FILES if (ROOT / f).is_file()]
 TEXT = {f: (ROOT / f).read_text(encoding="utf-8") for f in FILES
         if f.endswith((".md", ".py", ".js", ".mjs", ".jsonc"))}
 MD = {f: t for f, t in TEXT.items() if f.endswith(".md")}
-DESIGN = {f: MD[f] for f in ("docs/architecture.md", "docs/glass/architecture.md", "docs/glass/development.md")}
+DESIGN = {f: MD[f] for f in ("docs/architecture.md", "docs/development.md")}
 CODE = "\n".join(t for f, t in TEXT.items() if not f.endswith(".md") and f != "tests/test_docs.py")
 
 # 設計仕様の ID、値を決めているファイル、定数名、文書での書き方
@@ -93,7 +93,7 @@ def test_ids_are_defined():
 
 
 def test_spec_values_match_code():
-    doc, bad = DESIGN["docs/glass/development.md"], []
+    doc, bad = DESIGN["docs/development.md"], []
     for spec, path, const, words in SPECS:
         row = re.search(rf"^\| {spec} \|.*$", doc, re.M)
         value = re.search(rf"^(?:export )?(?:const )?{const} = ([\d.]+)", TEXT[path], re.M)
