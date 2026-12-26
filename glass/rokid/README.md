@@ -7,6 +7,7 @@
 | `app/pages/index/index.ink` | 画面と、共通部品とのつなぎ |
 | `app/lib/mic.js`、`pcm.js` | マイクの音を PCM 16 kHz に変えて、共通部品に渡す |
 | `app/lib/controls.js` | つるの操作 |
+| `app/lib/register.js` | 端末の登録。コードを出して、登録ページで入力されるのを待つ |
 | `build.mjs` | `app/`、`../common/`、設定を `out/` にまとめる。AIUI は、アプリのフォルダーの外を読めない |
 
 ## 操作
@@ -18,7 +19,9 @@
 | スワイプのあと、4秒以内にタップ | 新しい会話にする。スワイプだけでは消えない |
 | ダブルタップ | アプリを終える(グラスの既定の動作) |
 
-画面が隠れている間は聞き取りを止め、戻ると再開する。
+画面が隠れている間は聞き取りを止め、戻ると再開する。カードが出るまでは、操作の説明と、音声と文字の送り先を画面に出す。
+
+はじめて開いたときは、登録用のコードが出る。スマホなどで招待のリンク(1人用のサーバーでは `/glass/join`)を開いて入れると、聞き取りが始まる。登録はグラスに保存され、消されるか止められると、またコードが出る。
 
 ## シミュレーターで動かす
 
@@ -35,6 +38,8 @@ Rokid の公式の CLI(`aix preview`)を使う。Rokid のアカウントは要�
 
 `out/sim/` には `GLASS_TOKEN` が入る。グラスや AIUI Studio に入れない。
 
+コードでの登録を試すときは、`npm run sim` の代わりに `npm run sim:pair` を使う。トークンは埋め込まれない。登録の入口は Worker 版にしかないので、`../../worker/README.md` の「ローカルで試す」で起動し、`../config.json` の `serverUrl` を `http://localhost:8788` にする。
+
 ## グラスに入れる(実機では未確認)
 
 公式の手順をもとに書いた。グラスには ADB でつなぐ。Rokid のクラウドの審査は通らない。
@@ -45,10 +50,12 @@ Rokid の公式の CLI(`aix preview`)を使う。Rokid のアカウントは要�
    npm run build
    npx aix install out/app
    ```
-3. トークンを一度だけ渡す。グラスに保存され、次からは要らない。`token.json` には `{"token": "<GLASS_TOKEN>"}` と書き、渡したら消す。
-   ```
-   npx aix launch-page out/app --params-file token.json
-   ```
+3. グラスでアプリを開き、出たコードを登録ページで入れる。
+
+ローカル版のサーバー(`uv run sidekick`)を https で公開して使うときは、登録の入口がないので、トークンを一度だけ渡す。グラスに保存され、次からは要らない。`token.json` には `{"token": "<GLASS_TOKEN>"}` と書き、渡したら消す。
+```
+npx aix launch-page out/app --params-file token.json
+```
 
 ## シミュレーターで分かったこと
 
@@ -79,4 +86,6 @@ Rokid の公式の CLI(`aix preview`)を使う。Rokid のアカウントは要�
 | 半角の文字の幅。行の右端が欠けないか | `../common/layout.js` の `rokidScreen` |
 | 18px が、横目で読めるか | `../common/layout.js` と、`index.ink` の `<style>` の両方 |
 | スワイプとタップが、想定したキーで届くか。開いた直後に、余分なタップが届かないか | `controls.js` |
-| トークンの受け渡しと保存。アプリを入れ直しても残るか | `index.ink` の `onLoad` |
+| コードでの登録。スマホで入力している間に画面が消えても、登録が続くか | `index.ink` の `register`。止まるなら、`onShow` で登録をやり直す |
+| 登録が保存されるか。アプリを入れ直しても残るか | `index.ink` の `onLoad` |
+| カードが、出るはずのときに遅れず出るか | `index.ink` の `openEvents`。遅れるなら、受信の方法を替える |
