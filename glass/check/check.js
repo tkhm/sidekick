@@ -7,6 +7,13 @@ import { fileChunks, micChunks } from "./audio.js";
 import { drawLens } from "./lens.js";
 
 const $ = (id) => document.getElementById(id);
+const MIC_ERRORS = {
+  NotAllowedError: "ブラウザでマイクが許可されていない",
+  NotFoundError: "この機器にマイクが見つからない",
+  NotReadableError: "マイクを開けない。ほかのアプリが使っていないか確かめる",
+  InsecureContext: "このアドレスではマイクを使えない。http://localhost:… で開く",
+};
+const SILENT = 0.003, SILENT_MS = 5000; // これより小さい音が続いたら、マイクに音が入っていないとみなす
 const STATE = { connecting: "音声認識に接続中", listening: "聞き取り中", stopped: "停止" };
 const DEFAULTS = { serverUrl: "http://127.0.0.1:8000", sttProvider: "soniox", languages: ["ja"] };
 
@@ -14,6 +21,9 @@ const config = { ...DEFAULTS, ...(await fetch("../config.json").then((r) => (r.o
 $("server").value = config.serverUrl;
 $("token").value = sessionStorage.getItem("glassToken") ?? localStorage.getItem("glassToken") ?? "";
 
+// つなぐ前の画面。真っ黒だと、壊れているのか、操作が要るのかが分からない
+const START = [{ role: "body", text: "上の「コードで登録」を押すと、ここにコードが出る" }, { role: "status", text: "未接続" }];
+let noData = 0; // 音が届かないことを知らせるタイマー
 let app = null, source = null, startedAt = null, times = {};
 
 const device = () => $("device").querySelector("input:checked").value;
@@ -27,6 +37,18 @@ function mark(name) {
   if (startedAt == null || times[name] != null) return;
   times[name] = (performance.now() - startedAt) / 1000;
   $("timing").textContent = Object.entries(times).map(([k, v]) => `${k} ${v.toFixed(1)}秒`).join(" / ");
+}
+
+let heard = false; // いまの聞き取りで、一度つながったか
+function logReconnect(state) { // 途中でつなぎ直した場所を残す。前後の話が欠けていないかを見る
+  if (state === "listening") heard = true;
+  else if (state === "stopped") heard = false;
+  else if (heard) {
+    const li = document.createElement("li");
+    li.textContent = `── ${new Date().toLocaleTimeString("ja-JP")} 音声認識をつなぎ直し ──`;
+    li.className = "p";
+    $("log").append(li);
+  }
 }
 
 const rows = new Map(); // 発話の ID → 行
@@ -52,9 +74,11 @@ $("connect").addEventListener("submit", async (e) => {
       draw(f);
       if (f.lines.some((l) => l.role === "body")) mark("最初のカード");
     },
+    stateText: { connecting: "音声認識に接続中", listening: "聞き取り中", stopped: "停止中" },
     onInterim(t) { $("interim").textContent = t; if (t) mark("最初の文字"); },
     onUtterance: logUtterance,
-    onListening(s) { $("state").textContent = STATE[s]; if (s === "stopped") halt(); },
+    onUnauthorized() { app.stop(); }, // 止められた端末が、音声を送り続けないようにする
+    onListening(s) { logReconnect(s); $("state").textContent = STATE[s]; if (s === "stopped") halt(); },
   });
   for (const x of document.querySelectorAll("[disabled]")) x.disabled = false;
 });
@@ -84,12 +108,27 @@ async function listen(open) {
   await app.stop();
   times = {};
   $("timing").textContent = "計測中";
-  app.start();
+  $("input").hidden = false;
+  $("device-name").textContent = $("silent").textContent = "";
+  $("state").textContent = "マイクか録音を開いている";
+  let loudAt = performance.now();
+  clearTimeout(noData);
+  noData = setTimeout(() => { if (source && startedAt == null) $("silent").textContent = "マイクは開いたが、音が届かない。ページを再読み込みするか、別のブラウザで開く"; }, SILENT_MS);
+  // 聞き取りは、音が実際に届いてから始める。先に始めると、マイクが開いていなくても「聞き取り中」と出る
+  const onChunk = (pcm) => {
+    if (startedAt == null) { startedAt = performance.now(); app.start(); }
+    app.sendAudio(pcm);
+    const level = pcm.reduce((m, v) => Math.max(m, Math.abs(v)), 0) / 32768;
+    $("level").value = level;
+    if (level > SILENT) loudAt = performance.now();
+    $("silent").textContent = performance.now() - loudAt > SILENT_MS ? "音が入っていない。ブラウザの設定で、使うマイクを選び直す" : "";
+  };
   try {
-    source = await open((pcm) => { startedAt ??= performance.now(); app.sendAudio(pcm); }, () => app.stop());
+    source = await open(onChunk, () => app.stop(), (name) => { $("device-name").textContent = `マイク: ${name || "名前なし"}`; });
   } catch (e) {
     await app.stop();
-    $("state").textContent = `音声を開けません (${e.name})`;
+    $("input").hidden = true;
+    $("state").textContent = MIC_ERRORS[e.name] ?? `音声を開けません (${e.name})`;
   }
 }
 
@@ -97,6 +136,7 @@ async function halt() { // 音声の入力元だけを止める
   const s = source;
   source = null;
   startedAt = null;
+  $("input").hidden = true;
   await s?.close();
 }
 
@@ -119,7 +159,7 @@ $("typed").addEventListener("submit", (e) => {
 function showDevice() {
   $("size").hidden = device() !== "rokid";
   $("fixed").hidden = device() !== "even";
-  app ? app.setScreen(currentScreen()) : draw({ lines: [] });
+  app ? app.setScreen(currentScreen()) : draw({ lines: START });
 }
 $("device").addEventListener("change", showDevice);
 showDevice();
