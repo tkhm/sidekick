@@ -62,7 +62,7 @@
   <rect class="node hot" x="564" y="350" width="172" height="72" rx="8"/>
   <text class="t m" x="650" y="373.5">Cloudflare Worker</text>
   <text class="s m" x="650" y="391.5">Web 版と同居</text>
-  <text class="s m" x="650" y="408.5">*.workers.dev:443</text>
+  <text class="s m" x="650" y="408.5">自分のドメイン:443</text>
   <path class="ar dash" d="M200 386H262" marker-end="url(#a)"/>
   <path class="ar" d="M500 386H562" marker-start="url(#a)" marker-end="url(#a)"/>
   <text class="s m" x="532" y="379">HTTPS</text>

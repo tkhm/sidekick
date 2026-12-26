@@ -314,7 +314,7 @@ ASR(Architecturally Significant Requirement)は、満たすために構造の選
 
 - **背景**: 公開 URL に、知らない人が来ると、API キーの費用が出る。Static Assets を使うと、`ctx.access` が Worker に渡らない。
 - **決定**: Access(GitHub/Google、1か月セッション、許可メールのみ)を、前に置く。Worker は、JWT(RS256)を、WebCrypto で検証する(kid・alg・exp・nbf・aud・iss)。費用: 解析の回数(20/分)と検索の回数(150/時)の上限を、利用者ごとに持つ。変数 `KILL_SWITCH` で全停止。Cloudflare 側は Spend limits(停止)と Budget alerts(通知のみ)。Anthropic のキーは、ホスト用に別で、低い上限つき。
-- **結果**: ログインなしの要求は、Access のログイン画面へ転送される。iPhone で、認証して使えた。公開は、当面 workers.dev の URL。カスタムドメインに移したら、`workers_dev` を false にする。
+- **結果**: ログインなしの要求は、Access のログイン画面へ転送される。iPhone で、認証して使えた。2026-12-26 に自分のドメインへ移し、`workers_dev` を false にした。
 
 ## 6. 現状と次の行動
 
@@ -325,7 +325,7 @@ ASR(Architecturally Significant Requirement)は、満たすために構造の選
 | 項目 | 状態 | 根拠・備考 |
 | --- | --- | --- |
 | ローカル版(Pi) | 動作 | 実使用で確認。1分約0.04ドル、カードが出るまで開始から約4.5秒。 |
-| ホスト版(Cloudflare) | 動作 | Worker `sidekick`(workers.dev)、Access 認証つき。iPhone で、認証・音声・検索・応答速度を確認。 |
+| ホスト版(Cloudflare) | 動作 | Worker `sidekick`(自分のドメイン)、Access 認証つき。iPhone で、認証・音声・検索・応答速度を確認。 |
 | プライバシー(厳格モード) | 検査済み | 許可リスト方式。漏れの検査は合格。本番の observability は無効。 |
 | 費用の保護 | 設定済み | アプリ側の上限、KILL_SWITCH、Cloudflare の Spend limits、Anthropic の別キー。 |
 | 検索の取りこぼし | 調整の域 | iPhone で、長く切れ目のない発話の手がかりが、重複で省略された。それ以外は、必要な検索をした。 |
@@ -335,7 +335,7 @@ ASR(Architecturally Significant Requirement)は、満たすために構造の選
 
 1. **観測性を足す(小さく・安全)**: 重複で省略した理由(規則名)と新しい文字数を、中身なしで記録する。`/trace` の記録を、画面側(`sessionStorage`)に残す。目的は、次に同じことが起きたとき、原因を特定できること。重複規則そのものは、原因が分かる前は変えない(検索しすぎ ⇄ しなさすぎ の行き来を避ける)。
 2. **iPhone の未確認の挙動**: 自然終了後の自動再開、画面ロックと復帰、DO の退避後の再接続、会話が早く消えた件の原因(「新しい会話」・退避・再接続のどれか。**未特定**)。Mac の Chrome/Safari の音声も。
-3. **運用の整え**: カスタムドメインへの移行(その後 `workers_dev` を無効に)。Analytics Engine の集計の確認(指標の項目の順番は `metrics.py`)。知人を、Access の許可メールに追加する前に、使い方と「会話を残さない」ことを伝える。
+3. **運用の整え**: Analytics Engine の集計の確認(指標の項目の順番は `metrics.py`)。知人を、Access の許可メールに追加する前に、使い方と「会話を残さない」ことを伝える。
 4. **文書**: 実機の測定(30分の SSE、GB-s、subrequest)が済んだら、`docs/research/workers-python-do.md` と ADR-013 を更新する。
 5. **品質の調整(1 の記録が揃ってから)**: 長い1塊の発話の扱い(分割や、手がかりの語の拾い方)と、認識のゆれ(ひらがな混じり・誤変換)への対応。評価セットに、一般化した事例を足し、保存した実入力(検索しすぎ・しなさすぎ・検索の不実行が起きたもの)の再生で、両方向の失敗を同時に確認する。Safari の認識の限界かどうかは、判断を保留。
 
