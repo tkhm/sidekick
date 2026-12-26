@@ -1,4 +1,5 @@
 // 手元で動かす: アプリを作り、配信し、公式シミュレーターで開く。引数は、そのままシミュレーターに渡す(--aid など)。
+// --pair を付けると、.env のトークンを使わず、保存したトークンか、コードでの登録でつなぐ(Worker 版で試すとき)。
 // 画面のない環境(SSH など)では、仮想の画面で起動し、グラスの画面をブラウザで見られるようにする。
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,12 +11,13 @@ const PORT = 5174, AUTOMATION_PORT = 9898;
 const config = await readConfig();
 const { app } = await build({ config });
 await serve(app, PORT, headless ? { automation: AUTOMATION_PORT } : {});
+const pairing = process.argv.includes("--pair");
 // 毎回入れなくて済むように、手元のサーバーと同じ .env のトークンを渡す
 const dotenv = await readFile(join(import.meta.dirname, "../../.env"), "utf8").catch(() => "");
-const token = dotenv.match(/^GLASS_TOKEN=(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2") ?? "";
+const token = pairing ? "" : dotenv.match(/^GLASS_TOKEN=(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2") ?? "";
 const url = `http://127.0.0.1:${PORT}/even/index.html${token ? `#token=${encodeURIComponent(token)}` : ""}`;
-console.log(`サーバー: ${config.serverUrl}${token ? "" : "(.env に GLASS_TOKEN がないので、シミュレーターの画面で入れる)"}`);
-const args = [url, ...process.argv.slice(2)], simEnv = { ...process.env };
+console.log(`サーバー: ${config.serverUrl}${token ? "" : pairing ? "(コードで登録する)" : "(.env に GLASS_TOKEN がない)"}`);
+const args = [url, ...process.argv.slice(2).filter((a) => a !== "--pair")], simEnv = { ...process.env };
 console.log(`
   グラス       仮想  公式シミュレーター(この機器の中のアプリ)
   スマホ       仮想  同じシミュレーターの中の画面

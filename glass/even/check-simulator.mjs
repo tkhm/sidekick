@@ -1,7 +1,7 @@
 // 公式シミュレーターで、音声の入力からカードの表示までを自動で確かめる(費用なし)。実行: npm run check
 //
 // 本物: アプリ、Even Hub SDK、シミュレーター、マイクの入力、Sidekick のサーバー(モック)
-// 偽物: 音声認識。届いた音声の量に合わせて、決まった文字を返す
+// 偽物: コードでの登録の応答と、音声認識。届いた音声の量に合わせて、決まった文字を返す
 // 画面は dist/check/*.png に残す。
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -16,7 +16,7 @@ import { headless, serve, simulator, virtualDisplay } from "./serve.mjs";
 
 const HERE = import.meta.dirname, OUT = join(HERE, "dist/check");
 const PORT = { app: 5274, api: 8274, sidekick: 8275, automation: 9874 };
-const TOKEN = "check-token-check-token-check";
+const TOKEN = "check-token-check-token-check", CODE = "BCDF-2345";
 const WORDS = "このあいだ話していたスタールに、今度の週末に行ってみようと思うんだけど";
 const BYTES_PER_CHAR = 3200; // 100 ms に1文字
 const LONG = "価格は季節と曜日で大きく変わり、平日の夕方は比較的空いている。予約は前日の昼まで変更でき、当日は電話で受け付ける。雨の日は席を選べる。"; // 65字
@@ -32,6 +32,7 @@ async function until(what, test, ms = 20000) {
 }
 
 const heard = { bytes: 0, peak: 0, sockets: 0, utterances: [], resets: 0, spoken: false, cardAt: null };
+const pairs = { started: 0, joined: false }; // コードでの登録(本物は Worker 版だけにある)
 let fixedView = null; // 入れると、サーバーの代わりにこの状態を配信する
 const streams = new Set();
 
@@ -41,6 +42,11 @@ const api = createServer((req, res) => {
   if (req.url.endsWith("/stt-key") && req.method === "POST") {
     res.writeHead(200, { ...cors, "content-type": "application/json" });
     return res.end(JSON.stringify({ provider: "soniox", api_key: "check" }));
+  }
+  if (req.url.endsWith("/pair") && req.method !== "OPTIONS") {
+    if (req.method === "POST") pairs.started += 1;
+    res.writeHead(200, { ...cors, "content-type": "application/json" });
+    return res.end(JSON.stringify(req.method === "POST" ? { token: TOKEN, code: CODE } : { state: pairs.joined ? "ready" : "waiting" }));
   }
   if (req.url.endsWith("/reset") && req.method === "POST") heard.resets += 1;
   if (req.url.endsWith("/events") && req.method === "GET") {
@@ -128,9 +134,13 @@ try {
     env: { ...process.env, SIDEKICK_PORT: PORT.sidekick, SIDEKICK_LLM: "mock", SIDEKICK_PRIVACY: "strict", GLASS_TOKEN: TOKEN } }));
   await until("サーバーの起動", () => fetch(`http://127.0.0.1:${PORT.sidekick}/`));
   if (headless) screen = await virtualDisplay();
-  children.push(simulator([`http://127.0.0.1:${PORT.app}/even/index.html#token=${TOKEN}`, "--automation-port", String(PORT.automation), ...process.argv.slice(2)],
+  children.push(simulator([`http://127.0.0.1:${PORT.app}/even/index.html#token=no-longer-valid-token-000`, "--automation-port", String(PORT.automation), ...process.argv.slice(2)],
     { stdio: "ignore", detached: true, env: { ...process.env, ...(screen && { DISPLAY: screen.display }) } }));
   await until("シミュレーターの起動", async () => (await sim("ping")).ok);
+
+  // 使えないトークンで開いたので、登録に移る。登録が済むと、そのまま聞き取りを始める
+  await until("登録コードの表示", async () => pairs.started === 1 && litLines(await shot("0-pairing")) >= 2);
+  pairs.joined = true;
 
   await until("音声が届く(届かなければ、マイクの設定を見る)", () => heard.bytes > 0);
   await shot("1-listening");

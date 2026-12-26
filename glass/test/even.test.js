@@ -20,9 +20,9 @@ class FakeSocket extends EventTarget {
   close() {}
 }
 
-async function setup({ mic = true } = {}) {
+async function setup({ mic = true, token = "t", respond = () => null } = {}) {
   FakeSocket.all = [];
-  const clock = { t: 0 }, calls = [], posts = [], text = {};
+  const clock = { t: 0 }, calls = [], posts = [], text = {}, modes = [], saved = [];
   let emit, push, opened = 0;
   const bridge = {
     onEvenHubEvent(f) { emit = f; },
@@ -34,16 +34,23 @@ async function setup({ mic = true } = {}) {
   };
   const app = createEvenApp({
     bridge, config: { serverUrl: "http://s", sttProvider: "soniox" }, now: () => clock.t,
+    onMode: (m) => modes.push(m), saveToken: async (t) => { saved.push(t); },
     platform: {
       WebSocket: FakeSocket,
-      fetch: async (url) => { posts.push(url.split("/").pop()); return { ok: true, status: 200, json: async () => ({ api_key: "k" }) }; },
+      wait: () => tick(2),
+      fetch: async (url, { method, headers }) => {
+        const path = url.split("/").pop();
+        posts.push(path);
+        const [status, body] = respond(`${method} ${path}`, headers) ?? [200, { api_key: "k" }];
+        return { ok: status < 300, status, json: async () => body };
+      },
       openEvents(_url, o) { opened += 1; push = (v) => o.onData(JSON.stringify({ status: "idle", error: "", topic: "", checking: [], cards: [], ...v })); setTimeout(push); return { close() {} }; },
     },
   });
   await app.open();
-  await app.connect("t");
+  token ? await app.connect(token) : app.register();
   await tick(20);
-  return { app, clock, calls, posts, text, emit: (e) => emit(e), push: (v) => push(v), opened: () => opened, audio: () => emit({ audioEvent: { audioPcm: new Uint8Array(3200) } }) };
+  return { app, clock, calls, posts, text, modes, saved, emit: (e) => emit(e), push: (v) => push(v), opened: () => opened, audio: () => emit({ audioEvent: { audioPcm: new Uint8Array(3200) } }) };
 }
 
 test("Even: つなぐと聞き取りを始め、カードと状態を別々のコンテナに出す", async () => {
@@ -109,6 +116,47 @@ test("Even: 音声が途切れたらマイクを開き直し、戻ったら通�
 test("Even: マイクを開けないことを画面に出す", async () => {
   const s = await setup({ mic: false });
   assert.equal(s.text.status, "マイクを開けません");
+  await s.app.close();
+});
+
+test("Even: トークンがなければコードを出し、登録されたら保存して聞き取りを始める", async () => {
+  let state = "waiting";
+  const s = await setup({ token: null, respond: (r) => ({ "POST pair": [200, { token: "new", code: "BCDF-2345" }], "GET pair": [200, { state }] })[r] });
+  assert.match(s.text.body, /BCDF-2345/);
+  s.emit(CLICK); // 待っている間のタップでは、コードを替えない
+  assert.deepEqual([s.modes, s.saved, s.calls.includes("mic true")], [["pairing"], [], false]);
+  state = "ready";
+  await tick(40);
+  assert.deepEqual([s.modes.at(-1), s.saved, s.calls.at(-1), s.text.status, s.text.body], ["connected", ["new"], "mic true", "聞き取り中", " "]);
+  await s.app.close();
+});
+
+test("Even: 使えないトークンなら登録に戻る。コードでの登録がないサーバーでは、トークンの入力を求める", async () => {
+  const refuse = (r) => r === "POST stt-key" && [401, { error: "unauthorized" }];
+  const a = await setup({ respond: (r) => refuse(r) || { "POST pair": [200, { token: "new", code: "BCDF-2345" }], "GET pair": [200, { state: "waiting" }] }[r] });
+  await tick(20);
+  assert.match(a.text.body, /BCDF-2345/);
+  assert.deepEqual([a.text.status, a.modes.at(-1), a.calls.at(-1)], ["登録されていない端末です", "pairing", "mic false"]);
+  await a.app.connect("typed"); // 待っている間に、トークンを直接入れても、登録の方は止まる
+  await a.app.close();
+  const polls = a.posts.length;
+  await tick(20);
+  assert.equal(a.posts.length, polls);
+  const b = await setup({ respond: (r) => refuse(r) || (r === "POST pair" && [404, { error: "not found" }]) });
+  await tick(20);
+  assert.match(b.text.body, /トークンが違います/);
+  assert.equal(b.modes.at(-1), "token");
+  await b.app.close();
+});
+
+test("Even: 登録を始められなければ理由を出し、タップでやり直す", async () => {
+  let busy = true;
+  const s = await setup({ token: null, respond: (r) => ({ "POST pair": busy ? [503, { error: "pair_busy" }] : [200, { token: "new", code: "BCDF-2345" }], "GET pair": [200, { state: "waiting" }] })[r] });
+  assert.match(s.text.body, /混み合って[^]*タップ/);
+  busy = false;
+  s.emit(CLICK);
+  await tick(20);
+  assert.match(s.text.body, /BCDF-2345/);
   await s.app.close();
 });
 
