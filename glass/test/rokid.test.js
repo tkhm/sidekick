@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { createControls } from "../rokid/app/lib/controls.js";
 import { createPcm16 } from "../rokid/app/lib/pcm.js";
+import { register } from "../rokid/app/lib/register.js";
+import { errorText } from "../common/display.js";
 
 function wav(samples, { rate = 16000, channels = 1, size = samples.length * 2 } = {}) {
   const buffer = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buffer);
@@ -52,4 +54,25 @@ test("操作: スワイプのあとのタップだけが、新しい会話にす
   assert.deepEqual(log, ["toggle", "new", "toggle"]);
   assert.equal(c.keyUp("Backspace"), false); // 終了は、グラスの既定の動作のまま
   mock.timers.reset();
+});
+
+test("登録: コードを出して待ち、届かないときはやり直し、対応していないサーバーと中断では null を返す", async () => {
+  const run = async (results, signal = { aborted: false }) => {
+    const shown = [];
+    const pair = async ({ onCode }) => {
+      const r = results.shift();
+      if (r.code) onCode(r.code);
+      if (r.abort) signal.aborted = true;
+      if (r.error) throw Object.assign(new Error(), r.error);
+      return r.token;
+    };
+    const token = await register({ pair, errorText, serverUrl: "", signal, onShow: (v) => shown.push([v.code, v.status]), wait: async () => {} });
+    return { token, shown };
+  };
+  assert.deepEqual(await run([{ error: { status: 0, code: "network" } }, { error: { status: 500, code: "http_500" } }, { code: "ABCD-2345", token: "t" }]), {
+    token: "t",
+    shown: [["", "接続中"], ["", "サーバーに届きません"], ["", "サーバーのエラーです"], ["ABCD-2345", "登録を待っています"]],
+  });
+  assert.deepEqual(await run([{ error: { status: 404, code: "http_404" } }]), { token: null, shown: [["", "接続中"], ["", "このサーバーではコードで登録できません"]] });
+  assert.deepEqual(await run([{ code: "ABCD-2345", abort: true, error: { status: 0, code: "aborted" } }]), { token: null, shown: [["", "接続中"], ["ABCD-2345", "登録を待っています"]] });
 });

@@ -1,6 +1,7 @@
 // AIUI のアプリを組み立てる。AIUI はアプリのフォルダーの外を読めないので、共通部品と設定を写してまとめる。
 //   node build.mjs         out/app  グラスに入れる版。トークンは含めない
 //   node build.mjs --sim   out/sim  シミュレーター用。リポジトリの .env の GLASS_TOKEN を埋め込む(グラスや AIUI Studio に入れない)
+//   node build.mjs --sim --pair   埋め込まず、グラスと同じようにコードで登録する
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -9,13 +10,13 @@ const sim = process.argv.includes("--sim");
 const out = at(sim ? "out/sim/" : "out/app/");
 
 const config = JSON.parse(readFileSync(at(existsSync(at("../config.json")) ? "../config.json" : "../config.example.json"), "utf8"));
-if (sim) {
+if (sim && !process.argv.includes("--pair")) {
   const env = existsSync(at("../../.env")) ? readFileSync(at("../../.env"), "utf8") : "";
   config.token = process.env.GLASS_TOKEN || env.match(/^GLASS_TOKEN=["']?([^"'\s#]+)/m)?.[1];
   if (!config.token) throw new Error(".env に GLASS_TOKEN がない");
 } else {
   delete config.token;
-  if (!config.serverUrl.startsWith("https://")) console.warn(`注意: ${config.serverUrl} にはグラスから届かない。glass/config.json の serverUrl を https の URL にする`);
+  if (!sim && !config.serverUrl.startsWith("https://")) console.warn(`注意: ${config.serverUrl} にはグラスから届かない。glass/config.json の serverUrl を https の URL にする`);
 }
 
 mkdirSync(out, { recursive: true });
